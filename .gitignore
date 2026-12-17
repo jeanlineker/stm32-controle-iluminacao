@@ -13,3 +13,7 @@ build/
 *.kicad_prl
 fp-info-cache
 # EasyEDA/Altium (ajuste conforme o CAD usado)
+
+# Python
+__pycache__/
+*.pyc
