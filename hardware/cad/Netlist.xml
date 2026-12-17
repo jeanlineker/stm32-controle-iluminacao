@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/workspace/scratch/af1b2e97fbae/output/Iluminacao_Automatica/Iluminacao_Automatica.kicad_sch</source>
+    <date>2026-12-17T12:39:47</date>
+    <tool>Eeschema 10.0.8</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>Iluminação automática - STM32</title>
+        <company/>
+        <rev>B</rev>
+        <date>2026-12-17</date>
+        <source>Iluminacao_Automatica.kicad_sch</source>
+        <comment number="1" value="Sistema embarcado | esquema reconstruído do projeto Altium"/>
+        <comment number="2" value="Blue Pill + BH1750 | validação física pendente"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>100nF</value>
+      <footprint>Iluminacao:C_Disc_P2.50</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:C_Disc_P2.50</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="Capacitor" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b7d37ed1-063c-4e4e-b8a8-587bd29ffcdf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>LED branco 5mm</value>
+      <footprint>Iluminacao:LED_D5_A1_K2</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:LED_D5_A1_K2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="LED_A1_K2" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c1ce7418-fcee-461b-a4ef-90a3dea08050</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D2">
+      <value>LED verde 5mm</value>
+      <footprint>Iluminacao:LED_D5_A1_K2</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:LED_D5_A1_K2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="LED_A1_K2" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>70683d29-568a-423f-8d8d-6116794c803a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J1">
+      <value>BH1750 GY-302</value>
+      <footprint>Iluminacao:Socket_1x05_P2.54</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:Socket_1x05_P2.54</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="BH1750_Conn" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>742cd2da-b90b-4da2-878f-526d765d93cb</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>4.7k</value>
+      <footprint>Iluminacao:R_Axial_P7.62_D2.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:R_Axial_P7.62_D2.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="Resistor" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b56d7f39-717e-46e0-8ef1-030eb37c7c45</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>4.7k</value>
+      <footprint>Iluminacao:R_Axial_P7.62_D2.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:R_Axial_P7.62_D2.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="Resistor" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f1187351-09ca-4fed-b3aa-49dbd6c9ff8e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3">
+      <value>10k</value>
+      <footprint>Iluminacao:R_Axial_P7.62_D2.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:R_Axial_P7.62_D2.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="Resistor" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>25cf7dc1-f16b-43ac-ae86-4c8b19eec4e4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R4">
+      <value>10k</value>
+      <footprint>Iluminacao:R_Axial_P7.62_D2.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:R_Axial_P7.62_D2.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="Resistor" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>aebc885a-48ec-436e-82dd-902619a9250d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5">
+      <value>330R</value>
+      <footprint>Iluminacao:R_Axial_P7.62_D2.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:R_Axial_P7.62_D2.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="Resistor_rev" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0376d24d-666f-4d10-830d-c981ddeed8c0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R6">
+      <value>1k</value>
+      <footprint>Iluminacao:R_Axial_P7.62_D2.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:R_Axial_P7.62_D2.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="Resistor_rev" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e31f3f2e-69f6-4dd6-83b8-2fac46ce2ef8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="SW1">
+      <value>B3F-1000</value>
+      <footprint>Iluminacao:B3F-1000_6.5x4.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:B3F-1000_6.5x4.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="B3F_1000" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a1e51cd8-6b42-46c6-8caa-dac5680d823e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="SW2">
+      <value>B3F-1000</value>
+      <footprint>Iluminacao:B3F-1000_6.5x4.5</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:B3F-1000_6.5x4.5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="B3F_1000" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>62d19883-a2cc-4cda-8993-3081a8538600</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>Blue Pill STM32F103C8T6</value>
+      <footprint>Iluminacao:BluePill_2x20_P2.54_W15.24</footprint>
+      <fields>
+        <field name="Footprint">Iluminacao:BluePill_2x20_P2.54_W15.24</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Iluminacao" part="BluePill" description=""/>
+      <property name="Sheetname" value="Iluminacao_Automatica"/>
+      <property name="Sheetfile" value="Iluminacao_Automatica.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ceed6af6-f419-4b4b-be62-fd36f7c46395</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="14"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="17"/>
+            <pin num="18"/>
+            <pin num="19"/>
+            <pin num="20"/>
+            <pin num="40"/>
+            <pin num="39"/>
+            <pin num="38"/>
+            <pin num="37"/>
+            <pin num="36"/>
+            <pin num="35"/>
+            <pin num="34"/>
+            <pin num="33"/>
+            <pin num="32"/>
+            <pin num="31"/>
+            <pin num="30"/>
+            <pin num="29"/>
+            <pin num="28"/>
+            <pin num="27"/>
+            <pin num="26"/>
+            <pin num="25"/>
+            <pin num="24"/>
+            <pin num="23"/>
+            <pin num="22"/>
+            <pin num="21"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Iluminacao" part="B3F_1000">
+      <fields>
+        <field name="Reference">SW</field>
+        <field name="Value">B3F_1000</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+        <pin num="3" name="" type="passive"/>
+        <pin num="4" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Iluminacao" part="BH1750_Conn">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">BH1750_Conn</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VCC" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="SCL" type="passive"/>
+        <pin num="4" name="SDA" type="passive"/>
+        <pin num="5" name="ADDR" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Iluminacao" part="BluePill">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">BluePill</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="PB12" type="passive"/>
+        <pin num="2" name="PB13" type="passive"/>
+        <pin num="3" name="PB14" type="passive"/>
+        <pin num="4" name="PB15" type="passive"/>
+        <pin num="5" name="PA8" type="passive"/>
+        <pin num="6" name="PA9" type="passive"/>
+        <pin num="7" name="PA10" type="passive"/>
+        <pin num="8" name="PA11" type="passive"/>
+        <pin num="9" name="PA12" type="passive"/>
+        <pin num="10" name="PA15" type="passive"/>
+        <pin num="11" name="PB3" type="passive"/>
+        <pin num="12" name="PB4" type="passive"/>
+        <pin num="13" name="PB5" type="passive"/>
+        <pin num="14" name="PB6" type="passive"/>
+        <pin num="15" name="PB7" type="passive"/>
+        <pin num="16" name="PB8" type="passive"/>
+        <pin num="17" name="PB9" type="passive"/>
+        <pin num="18" name="5V" type="passive"/>
+        <pin num="19" name="GND" type="passive"/>
+        <pin num="20" name="3V3" type="passive"/>
+        <pin num="21" name="VBAT" type="passive"/>
+        <pin num="22" name="PC13" type="passive"/>
+        <pin num="23" name="PC14" type="passive"/>
+        <pin num="24" name="PC15" type="passive"/>
+        <pin num="25" name="PA0" type="passive"/>
+        <pin num="26" name="PA1" type="passive"/>
+        <pin num="27" name="PA2" type="passive"/>
+        <pin num="28" name="PA3" type="passive"/>
+        <pin num="29" name="PA4" type="passive"/>
+        <pin num="30" name="PA5" type="passive"/>
+        <pin num="31" name="PA6" type="passive"/>
+        <pin num="32" name="PA7" type="passive"/>
+        <pin num="33" name="PB0" type="passive"/>
+        <pin num="34" name="PB1" type="passive"/>
+        <pin num="35" name="PB10" type="passive"/>
+        <pin num="36" name="PB11" type="passive"/>
+        <pin num="37" name="NRST" type="passive"/>
+        <pin num="38" name="3V3" type="passive"/>
+        <pin num="39" name="GND" type="passive"/>
+        <pin num="40" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Iluminacao" part="Capacitor">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">Capacitor</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Iluminacao" part="LED_A1_K2">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">LED_A1_K2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="A" type="passive"/>
+        <pin num="2" name="K" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Iluminacao" part="Resistor">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">Resistor</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Iluminacao" part="Resistor_rev">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">Resistor_rev</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="Iluminacao">
+      <uri>${KIPRJMOD}/Iluminacao.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/3V3" class="Default">
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="J1" pin="1" pinfunction="VCC_1" pintype="passive"/>
+      <node ref="R1" pin="1" pintype="passive"/>
+      <node ref="R2" pin="1" pintype="passive"/>
+      <node ref="R3" pin="1" pintype="passive"/>
+      <node ref="R4" pin="1" pintype="passive"/>
+      <node ref="U1" pin="20" pinfunction="3V3_20" pintype="passive"/>
+      <node ref="U1" pin="38" pinfunction="3V3_38" pintype="passive"/>
+    </net>
+    <net code="2" name="/BTN_DOWN" class="Default">
+      <node ref="R4" pin="2" pintype="passive"/>
+      <node ref="SW2" pin="1" pintype="passive"/>
+      <node ref="SW2" pin="2" pintype="passive"/>
+      <node ref="U1" pin="26" pinfunction="PA1_26" pintype="passive"/>
+    </net>
+    <net code="3" name="/BTN_UP" class="Default">
+      <node ref="R3" pin="2" pintype="passive"/>
+      <node ref="SW1" pin="1" pintype="passive"/>
+      <node ref="SW1" pin="2" pintype="passive"/>
+      <node ref="U1" pin="25" pinfunction="PA0_25" pintype="passive"/>
+    </net>
+    <net code="4" name="/GND" class="Default">
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="D1" pin="2" pinfunction="K_2" pintype="passive"/>
+      <node ref="D2" pin="2" pinfunction="K_2" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="J1" pin="5" pinfunction="ADDR_5" pintype="passive"/>
+      <node ref="SW1" pin="3" pintype="passive"/>
+      <node ref="SW1" pin="4" pintype="passive"/>
+      <node ref="SW2" pin="3" pintype="passive"/>
+      <node ref="SW2" pin="4" pintype="passive"/>
+      <node ref="U1" pin="19" pinfunction="GND_19" pintype="passive"/>
+      <node ref="U1" pin="39" pinfunction="GND_39" pintype="passive"/>
+      <node ref="U1" pin="40" pinfunction="GND_40" pintype="passive"/>
+    </net>
+    <net code="5" name="/I2C_SCL" class="Default">
+      <node ref="J1" pin="3" pinfunction="SCL_3" pintype="passive"/>
+      <node ref="R1" pin="2" pintype="passive"/>
+      <node ref="U1" pin="14" pinfunction="PB6_14" pintype="passive"/>
+    </net>
+    <net code="6" name="/I2C_SDA" class="Default">
+      <node ref="J1" pin="4" pinfunction="SDA_4" pintype="passive"/>
+      <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="U1" pin="15" pinfunction="PB7_15" pintype="passive"/>
+    </net>
+    <net code="7" name="/LED1_A" class="Default">
+      <node ref="D1" pin="1" pinfunction="A_1" pintype="passive"/>
+      <node ref="R5" pin="1" pintype="passive"/>
+    </net>
+    <net code="8" name="/LED2_A" class="Default">
+      <node ref="D2" pin="1" pinfunction="A_1" pintype="passive"/>
+      <node ref="R6" pin="1" pintype="passive"/>
+    </net>
+    <net code="9" name="/LED_PWM" class="Default">
+      <node ref="R5" pin="2" pintype="passive"/>
+      <node ref="U1" pin="27" pinfunction="PA2_27" pintype="passive"/>
+    </net>
+    <net code="10" name="/LED_STATUS" class="Default">
+      <node ref="R6" pin="2" pintype="passive"/>
+      <node ref="U1" pin="28" pinfunction="PA3_28" pintype="passive"/>
+    </net>
+    <net code="11" name="unconnected-(U1-5V-Pad18)" class="Default">
+      <node ref="U1" pin="18" pinfunction="5V_18" pintype="passive+no_connect"/>
+    </net>
+    <net code="12" name="unconnected-(U1-NRST-Pad37)" class="Default">
+      <node ref="U1" pin="37" pinfunction="NRST_37" pintype="passive+no_connect"/>
+    </net>
+    <net code="13" name="unconnected-(U1-PA4-Pad29)" class="Default">
+      <node ref="U1" pin="29" pinfunction="PA4_29" pintype="passive+no_connect"/>
+    </net>
+    <net code="14" name="unconnected-(U1-PA5-Pad30)" class="Default">
+      <node ref="U1" pin="30" pinfunction="PA5_30" pintype="passive+no_connect"/>
+    </net>
+    <net code="15" name="unconnected-(U1-PA6-Pad31)" class="Default">
+      <node ref="U1" pin="31" pinfunction="PA6_31" pintype="passive+no_connect"/>
+    </net>
+    <net code="16" name="unconnected-(U1-PA7-Pad32)" class="Default">
+      <node ref="U1" pin="32" pinfunction="PA7_32" pintype="passive+no_connect"/>
+    </net>
+    <net code="17" name="unconnected-(U1-PA8-Pad5)" class="Default">
+      <node ref="U1" pin="5" pinfunction="PA8_5" pintype="passive+no_connect"/>
+    </net>
+    <net code="18" name="unconnected-(U1-PA9-Pad6)" class="Default">
+      <node ref="U1" pin="6" pinfunction="PA9_6" pintype="passive+no_connect"/>
+    </net>
+    <net code="19" name="unconnected-(U1-PA10-Pad7)" class="Default">
+      <node ref="U1" pin="7" pinfunction="PA10_7" pintype="passive+no_connect"/>
+    </net>
+    <net code="20" name="unconnected-(U1-PA11-Pad8)" class="Default">
+      <node ref="U1" pin="8" pinfunction="PA11_8" pintype="passive+no_connect"/>
+    </net>
+    <net code="21" name="unconnected-(U1-PA12-Pad9)" class="Default">
+      <node ref="U1" pin="9" pinfunction="PA12_9" pintype="passive+no_connect"/>
+    </net>
+    <net code="22" name="unconnected-(U1-PA15-Pad10)" class="Default">
+      <node ref="U1" pin="10" pinfunction="PA15_10" pintype="passive+no_connect"/>
+    </net>
+    <net code="23" name="unconnected-(U1-PB0-Pad33)" class="Default">
+      <node ref="U1" pin="33" pinfunction="PB0_33" pintype="passive+no_connect"/>
+    </net>
+    <net code="24" name="unconnected-(U1-PB1-Pad34)" class="Default">
+      <node ref="U1" pin="34" pinfunction="PB1_34" pintype="passive+no_connect"/>
+    </net>
+    <net code="25" name="unconnected-(U1-PB3-Pad11)" class="Default">
+      <node ref="U1" pin="11" pinfunction="PB3_11" pintype="passive+no_connect"/>
+    </net>
+    <net code="26" name="unconnected-(U1-PB4-Pad12)" class="Default">
+      <node ref="U1" pin="12" pinfunction="PB4_12" pintype="passive+no_connect"/>
+    </net>
+    <net code="27" name="unconnected-(U1-PB5-Pad13)" class="Default">
+      <node ref="U1" pin="13" pinfunction="PB5_13" pintype="passive+no_connect"/>
+    </net>
+    <net code="28" name="unconnected-(U1-PB8-Pad16)" class="Default">
+      <node ref="U1" pin="16" pinfunction="PB8_16" pintype="passive+no_connect"/>
+    </net>
+    <net code="29" name="unconnected-(U1-PB9-Pad17)" class="Default">
+      <node ref="U1" pin="17" pinfunction="PB9_17" pintype="passive+no_connect"/>
+    </net>
+    <net code="30" name="unconnected-(U1-PB10-Pad35)" class="Default">
+      <node ref="U1" pin="35" pinfunction="PB10_35" pintype="passive+no_connect"/>
+    </net>
+    <net code="31" name="unconnected-(U1-PB11-Pad36)" class="Default">
+      <node ref="U1" pin="36" pinfunction="PB11_36" pintype="passive+no_connect"/>
+    </net>
+    <net code="32" name="unconnected-(U1-PB12-Pad1)" class="Default">
+      <node ref="U1" pin="1" pinfunction="PB12_1" pintype="passive+no_connect"/>
+    </net>
+    <net code="33" name="unconnected-(U1-PB13-Pad2)" class="Default">
+      <node ref="U1" pin="2" pinfunction="PB13_2" pintype="passive+no_connect"/>
+    </net>
+    <net code="34" name="unconnected-(U1-PB14-Pad3)" class="Default">
+      <node ref="U1" pin="3" pinfunction="PB14_3" pintype="passive+no_connect"/>
+    </net>
+    <net code="35" name="unconnected-(U1-PB15-Pad4)" class="Default">
+      <node ref="U1" pin="4" pinfunction="PB15_4" pintype="passive+no_connect"/>
+    </net>
+    <net code="36" name="unconnected-(U1-PC13-Pad22)" class="Default">
+      <node ref="U1" pin="22" pinfunction="PC13_22" pintype="passive+no_connect"/>
+    </net>
+    <net code="37" name="unconnected-(U1-PC14-Pad23)" class="Default">
+      <node ref="U1" pin="23" pinfunction="PC14_23" pintype="passive+no_connect"/>
+    </net>
+    <net code="38" name="unconnected-(U1-PC15-Pad24)" class="Default">
+      <node ref="U1" pin="24" pinfunction="PC15_24" pintype="passive+no_connect"/>
+    </net>
+    <net code="39" name="unconnected-(U1-VBAT-Pad21)" class="Default">
+      <node ref="U1" pin="21" pinfunction="VBAT_21" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>

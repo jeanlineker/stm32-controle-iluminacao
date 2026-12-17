@@ -1,0 +1,25 @@
+Drill report for Iluminacao_Automatica.kicad_pcb
+Created on 2026-12-17T12:40:39
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  F.Cu                      front
+    L2 :  B.Cu                      back
+
+
+Drill file 'Iluminacao_Automatica-PTH.drl' contains
+    plated through holes:
+    =============================================================
+    T1  0.300mm  0.0118"  (1 hole)
+    T2  0.900mm  0.0354"  (18 holes))
+    T3  1.000mm  0.0394"  (53 holes))
+
+    Total plated holes count 72
+
+
+Drill file 'Iluminacao_Automatica-NPTH.drl' contains
+    unplated through holes:
+    =============================================================
+    T1  3.200mm  0.1260"  (4 holes))
+
+    Total unplated holes count 4
