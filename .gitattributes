@@ -1,0 +1,6 @@
+# Fins de linha consistentes entre Windows e Linux
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.zip binary
+*.jpg binary

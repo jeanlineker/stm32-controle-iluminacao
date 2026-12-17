@@ -1,0 +1,17 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instala toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi make
+      - name: Compila o firmware
+        run: make -C firmware
+      - name: Testes unitários
+        run: make -C firmware test

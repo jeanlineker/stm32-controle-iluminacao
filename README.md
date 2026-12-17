@@ -114,6 +114,9 @@ flowchart TD
 ## 🔌 Hardware
 
 > Detalhes, cálculos e instruções de montagem em **[`hardware/README.md`](hardware/README.md)**.
+>
+> ⬜ **Aguardando o commit do Kelvin:** os arquivos de CAD, PDF, Gerber, BOM e imagens ainda não estão no repositório,
+> então alguns links e imagens desta seção só funcionam depois disso.
 
 | Vista superior | Esquemático |
 |---|---|
@@ -142,8 +145,8 @@ BOM completa com códigos de fabricante e links: [`hardware/bom.csv`](hardware/b
 | Botões | 0,33 mA pressionado; ativo em nível alto |
 
 **PCB:** 74 × 60 mm, 2 camadas, sem vias; face inferior inteira é **plano de GND**; trilhas
-de 0,30 mm (sinais) e 0,50 mm (+3V3); regras da JLCPCB com folga. O gerador sai com
-**0 erros** de DRC/conectividade e esquemático × PCB idênticos.
+de 0,30 mm (sinais) e 0,50 mm (+3V3); regras da JLCPCB com folga. ⬜ *A confirmar com os arquivos do Kelvin:* DRC e ERC do KiCad sem erros e
+esquemático × PCB coerentes (anexar `erc.rpt` e `drc.rpt`).
 
 ---
 
@@ -247,7 +250,7 @@ stm32-controle-iluminacao/
 │   └── gdb/sessao.gdb           # roteiro de depuração
 ├── hardware/
 │   ├── README.md                # decisões, cálculos, regras da fabricante, montagem
-│   ├── cad/                     # projeto KiCad 8 (.kicad_pro/.kicad_sch/.kicad_pcb + libs + .kicad_dru)
+│   ├── cad/                     # projeto KiCad 8 (⬜ aguardando o Kelvin) (.kicad_pro/.kicad_sch/.kicad_pcb + libs + .kicad_dru)
 │   ├── pdf/                     # esquemático e layout em PDF
 │   ├── gerber/                  # Gerber X2 + furação + .zip para a fábrica
 │   ├── 3d/                      # capturas do layout e vista 3D
@@ -260,6 +263,8 @@ stm32-controle-iluminacao/
 │   ├── capturas/                # evidências das medições (analisador lógico, multímetro)
 │   └── relatorio/relatorio.md   # relatório final
 ├── validacao/scripts/analisa_captura.py   # mede I2C/PWM/bordas a partir do CSV do analisador
+├── .github/workflows/build.yml  # CI: compila e roda os testes a cada push
+├── LICENSE
 └── README.md
 ```
 
@@ -275,9 +280,21 @@ stm32-controle-iluminacao/
 | make | `sudo apt install make` |
 | OpenOCD | `sudo apt install openocd` |
 | GDB | `sudo apt install gdb-multiarch` |
-| Python 3 + matplotlib + numpy + pillow (só para regenerar o hardware) | `sudo apt install python3-matplotlib python3-numpy python3-pil` |
+| Python 3 + matplotlib + numpy + pillow (só para regenerar o hardware, se o script for usado) | `sudo apt install python3-matplotlib python3-numpy python3-pil` |
 
-No Windows, use o WSL2 ou os pacotes [xPack](https://xpack-dev-tools.github.io/) do toolchain e do OpenOCD.
+**Linux é o ambiente de referência**, mas o `Makefile` também funciona no Windows, sem WSL.
+No Windows (PowerShell, sem administrador):
+
+```powershell
+winget install --id ezwinports.make --scope user
+winget install --id BrechtSanders.WinLibs.POSIX.UCRT --scope user   # gcc nativo, só para "make test"
+# Toolchain ARM: baixe o zip "win32-x64" de https://github.com/xpack-dev-tools/arm-none-eabi-gcc-xpack/releases
+# e o OpenOCD de https://github.com/xpack-dev-tools/openocd-xpack/releases; descompacte e ponha as pastas bin no PATH.
+```
+
+No Windows o GDB padrão é `arm-none-eabi-gdb` (vem no pacote xPack); em outros sistemas, `gdb-multiarch`.
+Para trocar: `make gdb GDB=meu-gdb`. O resultado de `make size` varia um pouco com a versão do GCC
+(2816 B no GCC do Ubuntu, 2780 B no xPack GCC 15.2.1).
 
 ### Ligação do ST-Link V2 ao conector SWD do Blue Pill
 
@@ -348,9 +365,15 @@ O plano completo, com método, instrumento e critério de cada teste, está em
 | T11 | Sensor desconectado | status 5 Hz, luz 100 %, retomada automática |
 | T12 | PWM | 1 kHz; duty = brilho |
 | T13 | Sessão de GDB | registradores conforme a tabela |
-| T14 | ERC/DRC no KiCad | 0 erros |
+| T14 | ERC/DRC no KiCad | 0 erros (⬜ depende dos arquivos do Kelvin) |
 
-Para tirar os números das capturas: `python3 validacao/scripts/analisa_captura.py i2c captura.csv`.
+**Quem executa cada teste:** Jean faz T0, T2 e T5–T13 (firmware e comunicação); Kelvin faz T1, T3, T4 e T14
+(hardware). Só T0 foi executado até agora. T1, T3, T4 e T14 dependem da placa e dos arquivos do Kelvin; os
+demais podem ser feitos já na protoboard. Detalhes e status de cada um em
+[`docs/plano-de-testes.md`](docs/plano-de-testes.md).
+
+Para tirar os números das capturas (script do Kelvin, ⬜ ainda não enviado):
+`python3 validacao/scripts/analisa_captura.py i2c captura.csv`.
 
 ---
 
@@ -359,15 +382,15 @@ Para tirar os números das capturas: `python3 validacao/scripts/analisa_captura.
 | Requisito do enunciado | Onde está | Situação |
 |---|---|---|
 | 3.1 STM32 justificado, toolchain livre, Makefile, GDB/OpenOCD, Git + README | [proposta](docs/proposta/proposta.md#5-microcontrolador-escolhido), `firmware/` | ✅ |
-| 3.2 Esquemático em blocos, alimentação, consumo e queda de tensão, proteções, ERC | `hardware/cad`, `hardware/pdf`, [cálculos](hardware/README.md#cálculos) | ✅ projeto · ⬜ rodar o ERC no KiCad |
-| 3.3 Layout 2 camadas, plano de terra, DRC, regras da fabricante, CAD/PDF/Gerber/BOM/3D | `hardware/` | ✅ projeto · ⬜ rodar o DRC no KiCad |
+| 3.2 Esquemático em blocos, alimentação, consumo e queda de tensão, proteções, ERC | `hardware/cad`, `hardware/pdf`, [cálculos](hardware/README.md#cálculos) | ⬜ aguardando Kelvin (arquivos, proteção das entradas, ERC) |
+| 3.3 Layout 2 camadas, plano de terra, DRC, regras da fabricante, CAD/PDF/Gerber/BOM/3D | `hardware/` | ⬜ aguardando Kelvin (arquivos e DRC) |
 | 3.4 ≥ 2 saídas e ≥ 2 entradas, mapa de pinos, registradores, debounce justificado | `drivers/gpio.c`, `src/debounce.c`, [mapa](#-mapa-de-pinos) | ✅ |
 | 3.5 Barramento com dispositivo real, protocolo, pull-ups, captura | `drivers/i2c.c`, [protocolo](#-barramento-i2c-e-protocolo-do-bh1750) | ✅ · ⬜ capturas |
 | 3.6 Integração GPIO + barramento, modularidade, sessão de GDB | `src/app.c`, `gdb/sessao.gdb`, [roteiro](docs/depuracao-gdb.md) | ✅ · ⬜ demonstrar |
-| 3.7 Plano de testes, relatório, contribuição de cada um | `docs/` | ✅ estrutura · ⬜ medições |
+| 3.7 Plano de testes, relatório, contribuição de cada um | [plano](docs/plano-de-testes.md), [relatório](docs/relatorio/relatorio.md) | ✅ plano e estrutura · ⬜ medições e contribuição final |
 | Opcional (2 alunos ⇒ ≥ 1): **timer** na leitura (TIM3) e na atuação (TIM2 PWM) | `drivers/tim.c` | ✅ |
 
-⬜ = depende da bancada (placa montada, analisador lógico, KiCad).
+⬜ = ainda falta resultado ou depende dos arquivos do Kelvin.
 
 ---
 
@@ -376,11 +399,12 @@ Para tirar os números das capturas: `python3 validacao/scripts/analisa_captura.
 | Integrante | GitHub | Responsável principal | Revisão |
 |---|---|---|---|
 | Jean | [@jeanlineker](https://github.com/jeanlineker) | **Firmware** (drivers, aplicação, build, depuração) e **README** | Hardware |
-| Kelvin | — | **Hardware** (esquemático, layout, Gerber, BOM, cálculos) | Firmware |
+| Kelvin | ⬜ *(preencher o usuário do GitHub)* | **Hardware** (esquemático, layout, Gerber, BOM, cálculos, proteção das entradas) | Firmware |
 
-**Validação e documentação** ficam divididas entre os dois. Kelvin cuida do plano de testes, dos testes de
-hardware (T1, T3, T4, T14) e do script de análise. Jean cuida dos testes de comunicação e firmware
-(T2, T5–T13), da sessão de GDB e da redação do relatório. As conclusões são feitas em conjunto.
+**Validação e documentação** ficam divididas entre os dois. Kelvin cuida dos testes de hardware
+(T1, T3, T4, T14) e do script de análise das capturas. Jean cuida do plano de testes (que já está escrito,
+para o Kelvin revisar), dos testes de comunicação e firmware (T0, T2, T5–T13), da sessão de GDB e da
+redação do relatório. As conclusões são feitas em conjunto.
 
 ---
 

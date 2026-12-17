@@ -23,8 +23,9 @@ roda em uma placa própria de 2 camadas (shield para o Blue Pill).
 | Validação e documentação: plano de testes, medições, capturas e relatório | **Jean e Kelvin** (divididos abaixo) | cruzada |
 
 Divisão da validação:
-- **Kelvin:** plano de testes, testes de hardware (T1, T3, T4) e script de análise das capturas.
-- **Jean:** testes de comunicação e firmware (T2, T5–T11), sessão de GDB e redação do relatório.
+- **Kelvin:** testes de hardware (T1, T3, T4, T14) e script de análise das capturas.
+- **Jean:** plano de testes (revisado pelo Kelvin), testes de firmware e comunicação (T0, T2, T5–T13),
+  sessão de GDB e redação do relatório.
 - **Os dois:** conclusões e revisão final do relatório.
 
 ## 3. Diagrama de blocos

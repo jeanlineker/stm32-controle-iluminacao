@@ -7,6 +7,7 @@
 > campos **"Obtido"** e as figuras de medição (seção 5) devem ser preenchidos com os dados reais,
 > depois de executar o [plano de testes](../plano-de-testes.md). Não invente valores: se um
 > teste falhar, registre o que aconteceu e o que foi corrigido.
+> Os itens marcados com ⬜ ainda não foram medidos ou dependem dos arquivos de hardware do Kelvin.
 
 ## 1. Resumo
 
@@ -40,7 +41,7 @@ leva os sinais (0,30 mm) e o +3V3 (0,50 mm). As folgas seguem as regras da JLCPC
 
 | Verificação | Resultado esperado | Obtido |
 |---|---|---|
-| Verificação do gerador (DRC simplificado + conectividade + esquemático × PCB) | 0 erros | **0 erros, 1 aviso justificado** (pátio do U1 passa da borda: o USB do Blue Pill fica para fora de propósito) |
+| Verificação do gerador (DRC simplificado + conectividade + esquemático × PCB) | 0 erros | ⬜ confirmar com os arquivos do Kelvin (o script `gerar_hardware.py` ainda não está no repositório) |
 | ERC do KiCad 8 | 0 erros | ⬜ preencher (anexar `erc.rpt`) |
 | DRC do KiCad 8 (após preencher a zona) | 0 erros | ⬜ preencher (anexar `drc.rpt`) |
 
@@ -64,7 +65,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 
 | Item | Valor |
 |---|---|
-| Flash usada | 2816 B (text) + 4 B (data), medido com `arm-none-eabi-size` |
+| Flash usada | 2816 B (text) + 4 B (data) no GCC do Ubuntu; 2780 B + 4 B no xPack GCC 15.2.1 (Windows). Medido com `arm-none-eabi-size` (`docs/capturas/t0_*.txt`) |
 | RAM estática | 76 B de .bss + 1 KB de pilha reservada |
 | Testes unitários (`make test`) | 55 verificações, 0 falhas |
 
@@ -130,14 +131,16 @@ I2C por interrupção ou DMA, modo de baixo consumo entre leituras e fabricaçã
 (`stm32f103.h`), o startup e o linker script, o Makefile e a configuração do OpenOCD, os
 drivers de clock, SysTick, GPIO, I2C (com recuperação de barramento e timeouts), TIM2/TIM3 e
 BH1750, a lógica de controle e o debounce, os testes unitários, o script de GDB e o roteiro de
-depuração. Também escreveu o README, o texto da proposta e este relatório. Na validação, ficou com os
-testes de comunicação e firmware (T2, T5–T13). Revisou o esquemático e o layout.
+depuração. Também escreveu o README, o texto da proposta e este relatório. Escreveu o plano de testes. Na validação, ficou com os
+testes de comunicação e firmware (T0, T2, T5–T13). Revisou o esquemático e o layout.
 
 **Kelvin:** responsável principal pelo hardware. Fez o esquemático, o layout de 2 camadas com
 plano de GND, os cálculos de consumo, queda de tensão, pull-ups e resistores, o símbolo e o
 footprint do Blue Pill, as regras de DRC da fabricante, os Gerbers, a furação, a BOM e as
 renderizações, todos gerados e verificados pelo script `hardware/scripts/gerar_hardware.py`.
-Na proposta, fez o diagrama de blocos, a lista de componentes e o custo. Na validação, escreveu o plano de testes e o script de análise das capturas e ficou com os
+Na proposta, fez o diagrama de blocos, a lista de componentes e o custo. Na validação, escreveu o script de análise das capturas e ficou com os
 testes de hardware (T1, T3, T4, T14). Revisou os drivers de GPIO e I2C.
+
+> ⬜ O parágrafo do Kelvin deve ser **revisado por ele** depois do commit dos arquivos, para refletir o que ele de fato fez.
 
 **Os dois:** conclusões, revisão cruzada do relatório e ensaio da defesa oral.

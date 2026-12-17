@@ -28,9 +28,32 @@ else
   OBJCOPY := $(PREFIXO)objcopy
   SIZE    := $(PREFIXO)size
 endif
-GDB      ?= gdb-multiarch
 OPENOCD  ?= openocd
 HOSTCC   ?= gcc
+
+# ---- Portabilidade: Linux/macOS, Git Bash e cmd.exe do Windows ----------
+# Linux é o ambiente de referência; no Windows o Makefile detecta se há um
+# shell POSIX (Git Bash/MSYS) e, se não houver, usa comandos do cmd.exe.
+ifeq ($(OS),Windows_NT)
+  ifeq ($(filter MINGW% MSYS% CYGWIN%,$(shell uname -s 2>&1)),)
+    SHELL_CMD := 1
+  endif
+  GDB   ?= arm-none-eabi-gdb
+  EXE   := .exe
+else
+  GDB   ?= gdb-multiarch
+  EXE   :=
+endif
+
+ifdef SHELL_CMD
+  MKDIR_P = if not exist "$(subst /,\,$(1))" mkdir "$(subst /,\,$(1))"
+  RM_RF   = if exist "$(subst /,\,$(1))" rmdir /s /q "$(subst /,\,$(1))"
+  RUN     = $(subst /,\,$(1))
+else
+  MKDIR_P = mkdir -p "$(1)"
+  RM_RF   = rm -rf "$(1)"
+  RUN     = ./$(1)
+endif
 
 FONTES := startup/startup_stm32f103.c \
           drivers/clock.c drivers/systick.c drivers/gpio.c \
@@ -61,7 +84,7 @@ OPENOCD_CFG := -f openocd.cfg
 all: $(BUILD)/$(PROJETO).elf $(BUILD)/$(PROJETO).bin $(BUILD)/$(PROJETO).hex size
 
 $(BUILD)/%.o: %.c
-	@mkdir -p $(dir $@)
+	@$(call MKDIR_P,$(patsubst %/,%,$(dir $@)))
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/$(PROJETO).elf: $(OBJETOS) $(LDSCRIPT)
@@ -91,12 +114,12 @@ gdb: $(BUILD)/$(PROJETO).elf
 
 # Testes da lógica pura (controle, debounce, conversão do BH1750) no PC.
 test:
-	@mkdir -p $(BUILD)/test
+	@$(call MKDIR_P,$(BUILD)/test)
 	$(HOSTCC) -std=c11 -Wall -Wextra -Werror $(INCLUDES) \
-	    test/testes.c src/controle.c src/debounce.c -o $(BUILD)/test/testes
-	./$(BUILD)/test/testes
+	    test/testes.c src/controle.c src/debounce.c -o $(BUILD)/test/testes$(EXE)
+	$(call RUN,$(BUILD)/test/testes$(EXE))
 
 clean:
-	rm -rf $(BUILD)
+	@$(call RM_RF,$(BUILD))
 
 -include $(OBJETOS:.o=.d)

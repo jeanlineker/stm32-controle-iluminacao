@@ -1,0 +1,4 @@
+# Windows 11, xPack arm-none-eabi-gcc 15.2.1, GNU Make 4.4.1 (ezwinports)
+   text	   data	    bss	    dec	    hex	filename
+   2780	      4	   1100	   3884	    f2c	build/firmware.elf
+55 verificações, 0 falha(s)
