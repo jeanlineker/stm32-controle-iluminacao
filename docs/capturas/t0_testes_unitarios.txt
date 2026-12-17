@@ -1,0 +1,6 @@
+make: Entering directory '/home/jean/stm32-controle-iluminacao/firmware'
+gcc -std=c11 -Wall -Wextra -Werror -Iinclude -Idrivers -Isrc \
+    test/testes.c src/controle.c src/debounce.c -o build/test/testes
+./build/test/testes
+55 verificações, 0 falha(s)
+make: Leaving directory '/home/jean/stm32-controle-iluminacao/firmware'

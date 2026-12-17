@@ -1,0 +1,5 @@
+make: Entering directory '/home/jean/stm32-controle-iluminacao/firmware'
+arm-none-eabi-size build/firmware.elf
+   text	   data	    bss	    dec	    hex	filename
+   2816	      4	   1100	   3920	    f50	build/firmware.elf
+make: Leaving directory '/home/jean/stm32-controle-iluminacao/firmware'
