@@ -67,7 +67,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 |---|---|
 | Flash usada | 2816 B (text) + 4 B (data) no GCC do Ubuntu; 2780 B + 4 B no xPack GCC 15.2.1 (Windows). Medido com `arm-none-eabi-size` (`docs/capturas/t0_*.txt`) |
 | RAM estática | 76 B de .bss + 1 KB de pilha reservada |
-| Testes unitários (`make test`) | 55 verificações, 0 falhas |
+| Testes unitários (`make test`) | 60 verificações, 0 falhas |
 
 ## 4. Protocolo I2C (BH1750)
 
@@ -86,7 +86,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 
 | ID | Esperado | Obtido | OK? |
 |---|---|---|---|
-| T0 | 0 falhas | 55 verificações, 0 falhas | ✅ |
+| T0 | 0 falhas | 60 verificações, 0 falhas | ✅ |
 | T1 | 3,3 V ± 5 % | ⬜ ___ V | ⬜ |
 | T2 | `Verified OK` | ⬜ | ⬜ |
 | T3 | LEDs respondem ao BSRR | ⬜ | ⬜ |

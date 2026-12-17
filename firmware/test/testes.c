@@ -107,6 +107,31 @@ static void teste_falha(void)
     VERIFICA(!c.falha_sensor && !c.luz_ligada);
 }
 
+/* Hardware real: pull-up externo, botão ao GND -> pino em 1 solto e 0 apertado. */
+static void teste_polaridade_ativo_baixo(void)
+{
+    debounce_t d;
+    int eventos = 0;
+    const uint8_t nivel_ativo = 0;
+
+    VERIFICA(debounce_nivel_para_apertado(1, nivel_ativo) == 0);   /* repouso */
+    VERIFICA(debounce_nivel_para_apertado(0, nivel_ativo) == 1);   /* apertado */
+
+    debounce_inicia(&d, debounce_nivel_para_apertado(1, nivel_ativo));
+    for (int ms = 0; ms < 50; ms++) {     /* repouso: nada */
+        eventos += debounce_atualiza(&d, debounce_nivel_para_apertado(1, nivel_ativo), DEBOUNCE_MS);
+    }
+    VERIFICA(eventos == 0);
+    for (int ms = 0; ms < 50; ms++) {     /* aperta (pino vai a 0): 1 evento, na descida */
+        eventos += debounce_atualiza(&d, debounce_nivel_para_apertado(0, nivel_ativo), DEBOUNCE_MS);
+    }
+    VERIFICA(eventos == 1);
+    for (int ms = 0; ms < 50; ms++) {     /* solta (pino volta a 1): sem novo evento */
+        eventos += debounce_atualiza(&d, debounce_nivel_para_apertado(1, nivel_ativo), DEBOUNCE_MS);
+    }
+    VERIFICA(eventos == 1);
+}
+
 static void teste_debounce(void)
 {
     debounce_t d;
@@ -163,6 +188,7 @@ int main(void)
     teste_brilho();
     teste_falha();
     teste_debounce();
+    teste_polaridade_ativo_baixo();
 
     printf("%d verificações, %d falha(s)\n", total, falhas);
     return falhas ? 1 : 0;

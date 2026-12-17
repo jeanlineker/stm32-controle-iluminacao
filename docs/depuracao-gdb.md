@@ -26,7 +26,7 @@ Ele também define os comandos `estado`, `regs_gpio`, `regs_i2c` e `regs_tim`.
 | 4 | `next` até passar de `bh1750_le_bruto` e `print bruto` | Valor cru lido do BH1750. `print bruto * 5 / 6` dá o lux. |
 | 5 | `finish` e depois `estado` | `lux_atual`, `limite_lux`, `brilho_atual`, `estado_app`. |
 | 6 | `regs_tim` | TIM2: `PSC = 71`, `ARR = 999` (1 kHz) e `CCR3` = brilho × 10. TIM3: `PSC = 7199`, `ARR = 1999` (200 ms). |
-| 7 | `regs_gpio` | `GPIOA->CRL = 0x44442A44` (tabela abaixo). O bit 0 do `IDR` vai a 1 com o botão + apertado. |
+| 7 | `regs_gpio` | `GPIOA->CRL = 0x44442A44` (tabela abaixo). O bit 0 do `IDR` é 1 em repouso (pull-up) e vai a 0 com o botão + apertado. |
 | 8 | `set *(unsigned*)0x40010810 = 0x8` | Escrita direta no BSRR: o LED de status acende (bit 3). `= 0x80000` apaga. |
 | 9 | Apertar o botão + e `continue` | Para em `controle_ajusta_limite`; `print c->limite_lux` antes e depois do `finish`. |
 | 10 | `print i2c_estat` | Contadores de transações, NACKs, timeouts e reinícios do driver. |

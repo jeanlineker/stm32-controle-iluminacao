@@ -86,7 +86,7 @@ fêmea e a placa traz os botões, os LEDs e o conector do sensor.
 
 ### Diagrama de blocos
 
-![Diagrama de blocos](docs/proposta/diagrama-blocos.png)
+![Diagrama de blocos](docs/proposta/diagrama-blocos.svg)
 
 ### Fluxo da aplicação
 
@@ -129,7 +129,7 @@ Esquemático: [`hardware/pdf/Esquematico.pdf`](hardware/pdf/Esquematico.pdf) · 
 | U1 | Blue Pill STM32F103C8T6 (em 2 barras fêmea 1x20) | MCU Cortex-M3 72 MHz; traz LDO, cristal, reset, BOOT e SWD |
 | J1 + módulo | BH1750FVI (GY-302) em barra fêmea 1x5 | Sensor de luminosidade I2C, 1 a 65535 lx |
 | R1, R2 | 4,7 kΩ | Pull-ups do I2C |
-| R3, R4 | 10 kΩ | Pull-down dos botões |
+| R3, R4 | 10 kΩ | Pull-up dos botões (botão liga ao GND) |
 | R5 / R6 | 330 Ω / 1 kΩ | Limitação de corrente de D1 / D2 |
 | SW1, SW2 | Omron B3F-1000 | Botões + e − |
 | D1 / D2 | LED 5 mm branco / verde | Iluminação (PWM) / status |
@@ -142,9 +142,9 @@ BOM completa com códigos de fabricante e links: [`hardware/bom.csv`](hardware/b
 | Item | Resultado |
 |---|---|
 | Consumo total em 3,3 V | ≈ 43 mA → LDO dissipa ≈ 73 mW; queda no cabo USB ≈ 9 mV |
-| Pull-ups do I2C | faixa válida de 0,97 a 11,8 kΩ → **4,7 kΩ** (t_r ≈ 400 ns) |
+| Pull-ups do I2C | faixa válida de 0,97 a 11,8 kΩ → **4,7 kΩ** (t_r ≈ 400 ns). R1/R2 são DNP se o GY-302 já tiver pull-ups (em geral 10 kΩ; em paralelo dá ≈ 3,2 kΩ, ainda na faixa) |
 | Corrente dos LEDs | D1 ≈ 1,5 mA, D2 ≈ 1,3 mA (limite de 25 mA por pino) |
-| Botões | 0,33 mA pressionado; ativo em nível alto |
+| Botões | 0,33 mA pressionado; ativo em nível baixo |
 
 **PCB:** 82 × 68 mm, 2 camadas, 1 via de sinal; face inferior inteira é **plano de GND**; trilhas
 de 0,30 mm (sinais) e 0,50 mm (+3V3); regras da JLCPCB com folga. KiCad 10.0.8: **ERC 0 erros/0 avisos; DRC 0 violações, 0 pads sem conexão e 0 divergências esquemático × PCB**
@@ -156,8 +156,8 @@ de 0,30 mm (sinais) e 0,50 mm (+3V3); regras da JLCPCB com folga. KiCad 10.0.8: 
 
 | Pino | Função | Configuração (CRL) | Nível lógico | Conector / componente |
 |---|---|---|---|---|
-| PA0 | Botão **+** | Entrada flutuante (`0x4`) + pull-down externo 10 kΩ | Ativo em 1 (3,3 V) | SW1, R3 |
-| PA1 | Botão **−** | Entrada flutuante (`0x4`) + pull-down externo 10 kΩ | Ativo em 1 (3,3 V) | SW2, R4 |
+| PA0 | Botão **+** | Entrada flutuante (`0x4`) + pull-up externo 10 kΩ | Ativo em 0 (repouso 3,3 V) | SW1, R3 |
+| PA1 | Botão **−** | Entrada flutuante (`0x4`) + pull-up externo 10 kΩ | Ativo em 0 (repouso 3,3 V) | SW2, R4 |
 | PA2 | LED de iluminação (TIM2_CH3) | AF push-pull 2 MHz (`0xA`) | PWM 0–3,3 V, 1 kHz | R5, D1 |
 | PA3 | LED de status | Saída push-pull 2 MHz (`0x2`) | Ativo em 1 | R6, D2 |
 | PB6 | I2C1_SCL | AF open-drain 2 MHz (`0xE`) | 3,3 V, pull-up 4,7 kΩ | J1.3, R1 |
@@ -356,7 +356,7 @@ O plano completo, com método, instrumento e critério de cada teste, está em
 
 | ID | Teste | Critério |
 |---|---|---|
-| T0 | Testes unitários (`make test`) | 0 falhas (**atual: 55/55 ✅**) |
+| T0 | Testes unitários (`make test`) | 0 falhas (**atual: 60/60 ✅**) |
 | T1 | Tensão de 3V3 com carga | 3,3 V ± 5 % |
 | T2 | Gravação via SWD | `Verified OK` |
 | T3 | Saídas pelo BSRR (GDB) | LEDs obedecem |

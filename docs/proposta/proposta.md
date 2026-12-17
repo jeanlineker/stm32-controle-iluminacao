@@ -30,7 +30,7 @@ Divisão da validação:
 
 ## 3. Diagrama de blocos
 
-![Diagrama de blocos](diagrama-blocos.png)
+![Diagrama de blocos](diagrama-blocos.svg)
 
 ## 4. Lista preliminar de componentes
 

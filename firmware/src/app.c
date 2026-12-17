@@ -30,6 +30,12 @@ static uint32_t   ultimo_ms;
 static uint32_t   ultimo_pisca_ms;
 static uint8_t    descarta_proxima;   /* 1ª conversão após (re)iniciar */
 
+/** 1 se o botão está apertado (o hardware é ativo em nível baixo: ver config.h). */
+static uint8_t botao_apertado(uint32_t pino)
+{
+    return debounce_nivel_para_apertado((uint8_t)gpio_le(GPIOA, pino), BOTAO_NIVEL_ATIVO);
+}
+
 static void aplica_saidas(void)
 {
     limite_lux   = ctrl.limite_lux;
@@ -56,13 +62,13 @@ static void inicia_sensor(void)
 
 void app_inicia(void)
 {
-    gpio_configura(GPIOA, PINO_BOTAO_MAIS,  GPIO_ENTRADA_FLUTUANTE);  /* pull-down externo */
+    gpio_configura(GPIOA, PINO_BOTAO_MAIS,  GPIO_ENTRADA_FLUTUANTE);  /* pull-up externo (R3) */
     gpio_configura(GPIOA, PINO_BOTAO_MENOS, GPIO_ENTRADA_FLUTUANTE);
     gpio_desliga(GPIOA, PINO_LED_STATUS);
     gpio_configura(GPIOA, PINO_LED_STATUS, GPIO_SAIDA_PP_2MHZ);
 
-    debounce_inicia(&botao_mais,  (uint8_t)gpio_le(GPIOA, PINO_BOTAO_MAIS));
-    debounce_inicia(&botao_menos, (uint8_t)gpio_le(GPIOA, PINO_BOTAO_MENOS));
+    debounce_inicia(&botao_mais,  botao_apertado(PINO_BOTAO_MAIS));
+    debounce_inicia(&botao_menos, botao_apertado(PINO_BOTAO_MENOS));
 
     controle_inicia(&ctrl);
     tim2_pwm_inicia();
@@ -101,7 +107,7 @@ void app_processa_leitura(void)
 
 static void trata_botoes(void)
 {
-    if (debounce_atualiza(&botao_mais, (uint8_t)gpio_le(GPIOA, PINO_BOTAO_MAIS), DEBOUNCE_MS)) {
+    if (debounce_atualiza(&botao_mais, botao_apertado(PINO_BOTAO_MAIS), DEBOUNCE_MS)) {
         contagem_mais++;
         controle_ajusta_limite(&ctrl, +1);
         if (estado_app == APP_OK) {
@@ -109,7 +115,7 @@ static void trata_botoes(void)
         }
         aplica_saidas();
     }
-    if (debounce_atualiza(&botao_menos, (uint8_t)gpio_le(GPIOA, PINO_BOTAO_MENOS), DEBOUNCE_MS)) {
+    if (debounce_atualiza(&botao_menos, botao_apertado(PINO_BOTAO_MENOS), DEBOUNCE_MS)) {
         contagem_menos++;
         controle_ajusta_limite(&ctrl, -1);
         if (estado_app == APP_OK) {

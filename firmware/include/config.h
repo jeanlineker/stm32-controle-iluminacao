@@ -18,7 +18,9 @@
 /* ------------------------------------------------------------------ */
 /* Mapa de pinos — shield do Blue Pill                                */
 /* ------------------------------------------------------------------ */
-/* Entradas (pull-down externo de 10 kΩ, botão ligado ao 3V3: ativo em 1) */
+/* Entradas: pull-up externo de 10 kΩ ao 3V3 (R3/R4) e botão ligado ao GND.
+ * O nível é 1 em repouso e 0 com o botão apertado (ativo em nível baixo). */
+#define BOTAO_NIVEL_ATIVO   0U   /* nível lido em PA0/PA1 quando apertado */
 #define PINO_BOTAO_MAIS     0U   /* PA0 — SW1 "Aumenta" (R3 10k)       */
 #define PINO_BOTAO_MENOS    1U   /* PA1 — SW2 "Reduz"   (R4 10k)       */
 

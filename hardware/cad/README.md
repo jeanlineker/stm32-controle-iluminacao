@@ -41,7 +41,7 @@ PCB FR-4 82 × 68 mm, 2 camadas, espessura proposta 1,6 mm, cobre nominal 1 oz, 
 | GND | 19 / 39 / 40 | J1-2 / J1-5 (ADDR baixo) |
 
 Os números U1 são próprios do símbolo do módulo, não do encapsulamento LQFP do STM32.
-Botões ativos em nível baixo; LED PWM e status ativos em nível alto. A referência do sensor é o BH1750, não o VL53L0X.
+Botões ativos em nível baixo; LED PWM e status ativos em nível alto.
 
 ## Verificações obrigatórias antes da fabricação
 

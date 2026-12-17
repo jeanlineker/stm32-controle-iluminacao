@@ -12,7 +12,7 @@ monitor reset halt
 # ---- Comandos auxiliares --------------------------------------------
 define regs_gpio
   printf "GPIOA CRL  = 0x%08x  (PA0/PA1 entrada, PA2 AF-PP, PA3 saída)\n", *(unsigned int*)0x40010800
-  printf "GPIOA IDR  = 0x%08x  (bit0 = botão +, bit1 = botão -)\n",        *(unsigned int*)0x40010808
+  printf "GPIOA IDR  = 0x%08x  (bit0 = botão +, bit1 = botão -; 1 em repouso, 0 apertado)\n",        *(unsigned int*)0x40010808
   printf "GPIOA ODR  = 0x%08x  (bit3 = LED de status)\n",                  *(unsigned int*)0x4001080C
   printf "GPIOB CRL  = 0x%08x  (PB6/PB7 = 0xE: AF open-drain)\n",         *(unsigned int*)0x40010C00
 end
