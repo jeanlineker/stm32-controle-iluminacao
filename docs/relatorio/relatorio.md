@@ -1,0 +1,143 @@
+# Relatório: Controle Automático de Iluminação com STM32
+
+**Integrantes:** Jean (firmware e README) · Kelvin (hardware) · validação e documentação divididas entre os dois
+**Repositório:** https://github.com/jeanlineker/stm32-controle-iluminacao
+
+> **Como usar este relatório.** As partes de projeto (seções 1 a 4) já estão escritas. Os
+> campos **"Obtido"** e as figuras de medição (seção 5) devem ser preenchidos com os dados reais,
+> depois de executar o [plano de testes](../plano-de-testes.md). Não invente valores: se um
+> teste falhar, registre o que aconteceu e o que foi corrigido.
+
+## 1. Resumo
+
+O sistema mede a luminosidade com um BH1750 (I2C, 100 kHz) a cada 200 ms e controla por PWM o
+brilho de um LED de iluminação: acende abaixo de um limite, com brilho maior quanto mais
+escuro, e apaga acima do limite + 20 lx de histerese. Dois botões ajustam o limite (50 a
+1000 lx, passos de 50 lx) e um LED verde indica operação normal (1 Hz) ou falha do sensor
+(5 Hz). O firmware é bare-metal (registradores, sem HAL/CubeMX) e roda em um Blue Pill
+encaixado em uma placa própria de 2 camadas.
+
+## 2. Hardware
+
+### 2.1 Esquemático
+
+![Esquemático](../../hardware/3d/esquematico.png)
+
+PDF: [`hardware/pdf/stm32-iluminacao-esquematico.pdf`](../../hardware/pdf/stm32-iluminacao-esquematico.pdf).
+Os cálculos de consumo, queda de tensão, pull-ups e resistores dos LEDs estão no
+[README do hardware](../../hardware/README.md#cálculos) e anotados no próprio esquemático.
+
+### 2.2 Layout
+
+| Vista superior | F.Cu | B.Cu (plano de GND) |
+|---|---|---|
+| ![](../../hardware/3d/layout-topo.png) | ![](../../hardware/3d/layout-fcu.png) | ![](../../hardware/3d/layout-bcu.png) |
+
+Placa de 74 × 60 mm, 2 camadas, sem vias. Toda a face inferior é plano de GND e a superior
+leva os sinais (0,30 mm) e o +3V3 (0,50 mm). As folgas seguem as regras da JLCPCB com margem.
+
+### 2.3 ERC e DRC
+
+| Verificação | Resultado esperado | Obtido |
+|---|---|---|
+| Verificação do gerador (DRC simplificado + conectividade + esquemático × PCB) | 0 erros | **0 erros, 1 aviso justificado** (pátio do U1 passa da borda: o USB do Blue Pill fica para fora de propósito) |
+| ERC do KiCad 8 | 0 erros | ⬜ preencher (anexar `erc.rpt`) |
+| DRC do KiCad 8 (após preencher a zona) | 0 erros | ⬜ preencher (anexar `drc.rpt`) |
+
+## 3. Firmware
+
+### 3.1 Arquitetura
+
+```
+src/main.c        laço principal: app_executa() + WFI
+src/app.c         integração: botões -> limite, TIM3 -> leitura -> controle -> PWM
+src/controle.c    regra de liga/desliga com histerese e cálculo do brilho (pura)
+src/debounce.c    debounce por contagem de amostras estáveis (puro)
+drivers/          clock, systick, gpio, i2c, tim, bh1750 (só registradores)
+include/          stm32f103.h (mapa de registradores escrito à mão) e config.h
+```
+
+Interrupções: SysTick (1 ms, contador), TIM3 (200 ms, só levanta uma flag). O I2C roda por
+polling no laço principal, com timeout de 5 ms em cada espera de flag.
+
+### 3.2 Resultados de compilação
+
+| Item | Valor |
+|---|---|
+| Flash usada | 4,2 KB de 64 KB (medido com clang/lld; confirmar com `arm-none-eabi-size`: ⬜) |
+| RAM estática | 76 B de .bss + 1 KB de pilha reservada |
+| Testes unitários (`make test`) | 55 verificações, 0 falhas |
+
+## 4. Protocolo I2C (BH1750)
+
+| Item | Valor |
+|---|---|
+| Endereço | 0x23 (ADDR = GND): 0x46 na escrita, 0x47 na leitura |
+| Taxa | 100 kHz (Sm): CCR = 180, TRISE = 37 com PCLK1 = 36 MHz |
+| Inicialização | `S 46 A 01 A P` (Power On) · `S 46 A 07 A P` (Reset) · `S 46 A 10 A P` (contínuo H-Res) |
+| Leitura (a cada 200 ms) | `S 47 A MSB A LSB N P` (o mestre dá NACK no último byte) |
+| Conversão | lux = valor bruto / 1,2 (em inteiros: bruto × 5 / 6) |
+| Duração de uma leitura | 4 bytes × 9 bits / 100 kHz ≈ 0,36 ms (+ START/STOP) |
+
+## 5. Validação
+
+> Preencher com as medições reais. Figuras em `docs/capturas/`.
+
+| ID | Esperado | Obtido | OK? |
+|---|---|---|---|
+| T0 | 0 falhas | 55 verificações, 0 falhas | ✅ |
+| T1 | 3,3 V ± 5 % | ⬜ ___ V | ⬜ |
+| T2 | `Verified OK` | ⬜ | ⬜ |
+| T3 | LEDs respondem ao BSRR | ⬜ | ⬜ |
+| T4 | 20/20 eventos; trepidação < 20 ms | ⬜ ___/20; ___ ms | ⬜ |
+| T5 | 100 kHz ± 10 % | ⬜ ___ kHz | ⬜ |
+| T6 | 0x23 + ACK, 2 bytes, NACK final | ⬜ | ⬜ |
+| T7 | 200 ms ± 1 % | ⬜ ___ ms | ⬜ |
+| T8 | erro < 20 % | ⬜ ver tabela 5.1 | ⬜ |
+| T9 | liga < limite, desliga > limite + 20 | ⬜ | ⬜ |
+| T10 | passo 50; 50 ≤ limite ≤ 1000 | ⬜ | ⬜ |
+| T11 | 5 Hz + modo seguro, retoma sozinho | ⬜ retomou em ___ ms | ⬜ |
+| T12 | 1 kHz; duty = brilho | ⬜ ___ Hz, ___ % | ⬜ |
+| T13 | registradores conforme a tabela | ⬜ | ⬜ |
+| T14 | ERC/DRC sem erros | ⬜ | ⬜ |
+
+### 5.1 Lux medido × referência (T8)
+
+| Condição | Luxímetro (lx) | `lux_atual` (lx) | Erro (%) |
+|---|---|---|---|
+| Sensor coberto | ⬜ | ⬜ | ⬜ |
+| Luz ambiente da sala | ⬜ | ⬜ | ⬜ |
+| Lanterna a 20 cm | ⬜ | ⬜ | ⬜ |
+
+### 5.2 Capturas
+
+- Figura 1: quadro de leitura do I2C decodificado (`t5_t6_i2c.png`). ⬜
+- Figura 2: período de 200 ms entre leituras (`t7_periodo.png`). ⬜
+- Figura 3: PWM em PA2 com o sensor coberto e descoberto (`t9_controle.png`, `t12_pwm.png`). ⬜
+- Figura 4: trepidação do botão e resposta ao debounce (`t4_botao.png`). ⬜
+- Figura 5: falha e retomada do sensor (`t11_falha.png`). ⬜
+
+## 6. Conclusões
+
+⬜ *Preencher depois dos testes: compare cada resultado com o esperado e explique as
+diferenças (por exemplo, erro do luxímetro do celular, tolerância do cristal, capacitância
+real do barramento). Possíveis melhorias: driver de MOSFET para uma lâmpada real, leitura do
+I2C por interrupção ou DMA, modo de baixo consumo entre leituras e fabricação da placa.*
+
+## 7. Contribuição de cada integrante
+
+**Jean:** responsável principal pelo firmware. Escreveu o mapa de registradores
+(`stm32f103.h`), o startup e o linker script, o Makefile e a configuração do OpenOCD, os
+drivers de clock, SysTick, GPIO, I2C (com recuperação de barramento e timeouts), TIM2/TIM3 e
+BH1750, a lógica de controle e o debounce, os testes unitários, o script de GDB e o roteiro de
+depuração. Também escreveu o README, o texto da proposta e este relatório. Na validação, ficou com os
+testes de comunicação e firmware (T2, T5–T13). Revisou o esquemático e o layout.
+
+**Kelvin:** responsável principal pelo hardware. Fez o esquemático, o layout de 2 camadas com
+plano de GND, os cálculos de consumo, queda de tensão, pull-ups e resistores, o símbolo e o
+footprint do Blue Pill, as regras de DRC da fabricante, os Gerbers, a furação, a BOM e as
+renderizações, todos gerados e verificados pelo script `hardware/scripts/gerar_hardware.py`.
+Na proposta, fez o diagrama de blocos, a lista de componentes e o custo. Na validação, escreveu o plano de testes e o script de análise das capturas e ficou com os
+testes de hardware (T1, T3, T4, T14). Revisou os drivers de GPIO e I2C.
+
+**Os dois:** conclusões, revisão cruzada do relatório e ensaio da defesa oral.
