@@ -1,0 +1,14 @@
+﻿Referência;Quantidade;Descrição;Encapsulamento;Modelo de referência;Link;Observações
+U1;1;Módulo Blue Pill STM32F103C8T6;"2 x 20; passo 2,54 mm; distância entre fileiras 15,24 mm";Blue Pill;https://stm32-base.org/boards/STM32F103C8T6-Blue-Pill.html;Conferir variante e orientação física USB/SWD.
+U1 (soquetes);2;Barra de soquete fêmea 1 x 20;"2,54 mm; THT";Samtec SSW-120-01-L-S;https://www.samtec.com/products/ssw-120-01-l-s;Uma barra por fileira da Blue Pill.
+J1 (módulo);1;Sensor de luz BH1750 GY-302;"5 pinos; passo 2,54 mm";GY-302 / BH1750FVI;https://deckle.io/docs/parts/bh1750;Pinagem exigida: VCC/GND/SCL/SDA/ADDR. Conferir módulo.
+J1 (soquete);1;Soquete fêmea 1 x 5;"2,54 mm; THT";Samtec SSW-105-01-L-S;https://www.samtec.com/products/ssw-105-01-l-s;"Módulo removível; observar ordem dos pinos."
+R1, R2;2;Resistor 4,7 kΩ ±5%, 1/4 W;"Axial; passo 7,62 mm";Yageo CFR-25JB-52-4K7;https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-4K7/1846;"Pull-ups I2C; montagem condicional às pull-ups do módulo."
+R3, R4;2;Resistor 10 kΩ ±5%, 1/4 W;"Axial; passo 7,62 mm";Yageo CFR-25JB-52-10K;https://www.digikey.com/en/products/detail/CFR-25JB-52-10K/10KQBK-ND/338;Pull-ups dos botões.
+R5;1;Resistor 330 Ω ±5%, 1/4 W;"Axial; passo 7,62 mm";Yageo CFR-25JB-52-330R;https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-330R/1636;Limitação da corrente do LED PWM.
+R6;1;Resistor 1 kΩ ±5%, 1/4 W;"Axial; passo 7,62 mm";Yageo CFR-25JB-52-1K;https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-1K/1.0KQBK-ND/96;Limitação da corrente do LED de status.
+SW1, SW2;2;Botão momentâneo normalmente aberto;"THT; 4 pinos; corpo 6 x 6 mm";Omron B3F-1000;https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf;"Pinos de cada lado em comum; confirmar por continuidade."
+D1;1;LED branco difuso 5 mm;"THT; passo 2,54 mm";Kingbright WP7113QWC/D;https://www.kingbrightusa.com/product.asp?catalog_name=LED&product_id=WP7113QWC%2FD;"LED PWM; verificar brilho a 3,3 V. K = cátodo."
+D2;1;LED verde 5 mm;"THT; passo 2,54 mm";Kingbright WP7113GD;https://www.kingbrightusa.com/product.asp?catalog_name=LED&product_id=WP7113GD;"LED status; K = cátodo."
+C1;1;Capacitor cerâmico 100 nF, X7R, 50 V;"Radial THT; passo nominal 2,5 mm";KEMET C315C104K5R5TA;https://www.digikey.com/en/products/detail/kemet/C315C104K5R5TA/12701330;"Desacoplamento junto ao J1; verificar encaixe (2,54 mm)."
+PCB;1;Placa de circuito impresso FR-4;"82 x 68 mm; 2 camadas, 1,6 mm; 1 oz";JLCPCB (referência);https://jlcpcb.com/capabilities/Capabilities;H1 a H4: furos mecânicos não metalizados de 3,2 mm.
