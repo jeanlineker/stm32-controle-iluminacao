@@ -22,28 +22,28 @@ encaixado em uma placa própria de 2 camadas.
 
 ### 2.1 Esquemático
 
-![Esquemático](../../hardware/3d/esquematico.png)
-
-PDF: [`hardware/pdf/stm32-iluminacao-esquematico.pdf`](../../hardware/pdf/stm32-iluminacao-esquematico.pdf).
-Os cálculos de consumo, queda de tensão, pull-ups e resistores dos LEDs estão no
-[README do hardware](../../hardware/README.md#cálculos) e anotados no próprio esquemático.
+Esquemático em PDF: [`hardware/pdf/Esquematico.pdf`](../../hardware/pdf/Esquematico.pdf); projeto KiCad em
+[`hardware/cad/`](../../hardware/cad/).
+⬜ Os cálculos de consumo, queda de tensão, pull-ups e resistores dos LEDs ainda precisam ser anexados (Kelvin).
 
 ### 2.2 Layout
 
 | Vista superior | F.Cu | B.Cu (plano de GND) |
 |---|---|---|
-| ![](../../hardware/3d/layout-topo.png) | ![](../../hardware/3d/layout-fcu.png) | ![](../../hardware/3d/layout-bcu.png) |
+| ![](../../hardware/3d/layout-topo.png) | ver [`Layout.pdf`](../../hardware/pdf/Layout.pdf) | ![](../../hardware/3d/layout-bcu.png) |
 
-Placa de 74 × 60 mm, 2 camadas, sem vias. Toda a face inferior é plano de GND e a superior
+Placa de 82 × 68 mm, 2 camadas, 1 via de sinal. Toda a face inferior é plano de GND e a superior
 leva os sinais (0,30 mm) e o +3V3 (0,50 mm). As folgas seguem as regras da JLCPCB com margem.
 
 ### 2.3 ERC e DRC
 
 | Verificação | Resultado esperado | Obtido |
 |---|---|---|
-| Verificação do gerador (DRC simplificado + conectividade + esquemático × PCB) | 0 erros | ⬜ confirmar com os arquivos do Kelvin (o script `gerar_hardware.py` ainda não está no repositório) |
-| ERC do KiCad 8 | 0 erros | ⬜ preencher (anexar `erc.rpt`) |
-| DRC do KiCad 8 (após preencher a zona) | 0 erros | ⬜ preencher (anexar `drc.rpt`) |
+| ERC do KiCad 10.0.8 | 0 erros | **0 erros, 0 avisos** (`docs/capturas/erc.txt`) |
+| DRC do KiCad 10.0.8 (zona preenchida) | 0 erros | **0 violações, 0 pads sem conexão** (`docs/capturas/drc.txt`, `drc.json`) |
+| Paridade esquemático × PCB | 0 divergências | **0 divergências** |
+
+O KiCad listou checagens padrão ignoradas: ausência de *courtyard*, trilha não centrada na via, perfil de *tuning*, filtros de footprint e tipo de footprint (DRC), e rótulo global único, quatro pontos unidos, modelo SPICE e filtros de footprint (ERC).
 
 ## 3. Firmware
 
@@ -100,7 +100,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 | T11 | 5 Hz + modo seguro, retoma sozinho | ⬜ retomou em ___ ms | ⬜ |
 | T12 | 1 kHz; duty = brilho | ⬜ ___ Hz, ___ % | ⬜ |
 | T13 | registradores conforme a tabela | ⬜ | ⬜ |
-| T14 | ERC/DRC sem erros | ⬜ | ⬜ |
+| T14 | ERC/DRC sem erros | 0 erros / 0 avisos (KiCad 10.0.8) | ✅ |
 
 ### 5.1 Lux medido × referência (T8)
 
@@ -135,9 +135,8 @@ depuração. Também escreveu o README, o texto da proposta e este relatório. E
 testes de comunicação e firmware (T0, T2, T5–T13). Revisou o esquemático e o layout.
 
 **Kelvin:** responsável principal pelo hardware. Fez o esquemático, o layout de 2 camadas com
-plano de GND, os cálculos de consumo, queda de tensão, pull-ups e resistores, o símbolo e o
-footprint do Blue Pill, as regras de DRC da fabricante, os Gerbers, a furação, a BOM e as
-renderizações, todos gerados e verificados pelo script `hardware/scripts/gerar_hardware.py`.
+plano de GND, o símbolo e o footprint do Blue Pill, as regras de DRC, os Gerbers, a furação, a BOM e as
+renderizações, com ERC e DRC executados no KiCad. ⬜ Cálculos de consumo, queda de tensão e pull-ups: a anexar.
 Na proposta, fez o diagrama de blocos, a lista de componentes e o custo. Na validação, escreveu o script de análise das capturas e ficou com os
 testes de hardware (T1, T3, T4, T14). Revisou os drivers de GPIO e I2C.
 

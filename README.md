@@ -9,7 +9,7 @@
 ![Linguagem](https://img.shields.io/badge/linguagem-C11-A8B9CC?logo=c)
 ![Toolchain](https://img.shields.io/badge/toolchain-arm--none--eabi--gcc-blue)
 ![Debug](https://img.shields.io/badge/debug-OpenOCD%20%2B%20GDB-orange)
-![CAD](https://img.shields.io/badge/CAD-KiCad%208-314CB0?logo=kicad)
+![CAD](https://img.shields.io/badge/CAD-KiCad%2010-314CB0?logo=kicad)
 ![Status](https://img.shields.io/badge/status-validação%20em%20bancada-yellow)
 
 <img src="hardware/3d/vista-3d.png" width="560" alt="Vista 3D da placa">
@@ -113,14 +113,16 @@ flowchart TD
 
 ## 🔌 Hardware
 
-> Detalhes, cálculos e instruções de montagem em **[`hardware/README.md`](hardware/README.md)**.
+> Projeto KiCad e instruções para abrir/verificar em **[`hardware/cad/README.md`](hardware/cad/README.md)**;
+> relatório de layout em [`hardware/pdf/Relatorio_Layout.pdf`](hardware/pdf/Relatorio_Layout.pdf).
 >
-> ⬜ **Aguardando o commit do Kelvin:** os arquivos de CAD, PDF, Gerber, BOM e imagens ainda não estão no repositório,
-> então alguns links e imagens desta seção só funcionam depois disso.
+> ⬜ **Ainda falta (Kelvin):** memória de cálculo de consumo e queda de tensão, e a decisão sobre a proteção das entradas.
 
-| Vista superior | Esquemático |
+| Vista superior | Vista inferior (plano de GND) |
 |---|---|
-| <img src="hardware/3d/layout-topo.png" width="420"> | <img src="hardware/3d/esquematico.png" width="420"> |
+| <img src="hardware/3d/layout-topo.png" width="420"> | <img src="hardware/3d/layout-bcu.png" width="420"> |
+
+Esquemático: [`hardware/pdf/Esquematico.pdf`](hardware/pdf/Esquematico.pdf) · Layout: [`hardware/pdf/Layout.pdf`](hardware/pdf/Layout.pdf)
 
 | Ref. | Componente | Função |
 |---|---|---|
@@ -144,9 +146,9 @@ BOM completa com códigos de fabricante e links: [`hardware/bom.csv`](hardware/b
 | Corrente dos LEDs | D1 ≈ 1,5 mA, D2 ≈ 1,3 mA (limite de 25 mA por pino) |
 | Botões | 0,33 mA pressionado; ativo em nível alto |
 
-**PCB:** 74 × 60 mm, 2 camadas, sem vias; face inferior inteira é **plano de GND**; trilhas
-de 0,30 mm (sinais) e 0,50 mm (+3V3); regras da JLCPCB com folga. ⬜ *A confirmar com os arquivos do Kelvin:* DRC e ERC do KiCad sem erros e
-esquemático × PCB coerentes (anexar `erc.rpt` e `drc.rpt`).
+**PCB:** 82 × 68 mm, 2 camadas, 1 via de sinal; face inferior inteira é **plano de GND**; trilhas
+de 0,30 mm (sinais) e 0,50 mm (+3V3); regras da JLCPCB com folga. KiCad 10.0.8: **ERC 0 erros/0 avisos; DRC 0 violações, 0 pads sem conexão e 0 divergências esquemático × PCB**
+([`erc.txt`](docs/capturas/erc.txt), [`drc.txt`](docs/capturas/drc.txt), [`drc.json`](docs/capturas/drc.json); as checagens padrão ignoradas estão listadas nos relatórios).
 
 ---
 
@@ -249,13 +251,11 @@ stm32-controle-iluminacao/
 │   ├── test/testes.c            # testes unitários da lógica (rodam no PC)
 │   └── gdb/sessao.gdb           # roteiro de depuração
 ├── hardware/
-│   ├── README.md                # decisões, cálculos, regras da fabricante, montagem
-│   ├── cad/                     # projeto KiCad 8 (⬜ aguardando o Kelvin) (.kicad_pro/.kicad_sch/.kicad_pcb + libs + .kicad_dru)
-│   ├── pdf/                     # esquemático e layout em PDF
-│   ├── gerber/                  # Gerber X2 + furação + .zip para a fábrica
-│   ├── 3d/                      # capturas do layout e vista 3D
-│   ├── bom.csv                  # lista de materiais com links
-│   └── scripts/                 # gerador e verificador do hardware
+│   ├── cad/                     # projeto KiCad 10 (.kicad_pro/.sch/.pcb), bibliotecas locais, netlist e README do projeto
+│   ├── pdf/                     # esquemático, layout e relatório de layout em PDF
+│   ├── gerber/                  # Gerber + furação (+ mapas) e o .zip para a fábrica
+│   ├── 3d/                      # renderizações da placa
+│   └── bom.csv                  # lista de materiais com links
 ├── docs/
 │   ├── proposta/                # proposta + diagrama de blocos
 │   ├── plano-de-testes.md       # testes T0–T14 com critérios de sucesso
@@ -280,7 +280,6 @@ stm32-controle-iluminacao/
 | make | `sudo apt install make` |
 | OpenOCD | `sudo apt install openocd` |
 | GDB | `sudo apt install gdb-multiarch` |
-| Python 3 + matplotlib + numpy + pillow (só para regenerar o hardware, se o script for usado) | `sudo apt install python3-matplotlib python3-numpy python3-pil` |
 
 **Linux é o ambiente de referência**, mas o `Makefile` também funciona no Windows, sem WSL.
 No Windows (PowerShell, sem administrador):
@@ -338,10 +337,13 @@ make gdb            # terminal 2: conecta, grava, reseta e cria os breakpoints
 Dentro do GDB: `continue`, `estado`, `regs_gpio`, `regs_i2c`, `regs_tim`. O roteiro completo
 e os valores esperados de cada registrador estão em [`docs/depuracao-gdb.md`](docs/depuracao-gdb.md).
 
-### Regenerar o hardware
+### Verificar o hardware (ERC/DRC)
+
+Com o KiCad 10 instalado, na pasta `hardware/cad`:
 
 ```bash
-python3 hardware/scripts/gerar_hardware.py   # verifica e regrava cad/, pdf/, gerber/, 3d/ e bom.csv
+kicad-cli sch erc --exit-code-violations -o ../../docs/capturas/erc.txt Iluminacao_Automatica.kicad_sch
+kicad-cli pcb drc --schematic-parity --refill-zones --exit-code-violations -o ../../docs/capturas/drc.txt Iluminacao_Automatica.kicad_pcb
 ```
 
 ---
@@ -365,7 +367,7 @@ O plano completo, com método, instrumento e critério de cada teste, está em
 | T11 | Sensor desconectado | status 5 Hz, luz 100 %, retomada automática |
 | T12 | PWM | 1 kHz; duty = brilho |
 | T13 | Sessão de GDB | registradores conforme a tabela |
-| T14 | ERC/DRC no KiCad | 0 erros (⬜ depende dos arquivos do Kelvin) |
+| T14 | ERC/DRC no KiCad | 0 erros (**atual: 0 erros ✅**, ver `docs/capturas/`) |
 
 **Quem executa cada teste:** Jean faz T0, T2 e T5–T13 (firmware e comunicação); Kelvin faz T1, T3, T4 e T14
 (hardware). Só T0 foi executado até agora. T1, T3, T4 e T14 dependem da placa e dos arquivos do Kelvin; os
@@ -382,8 +384,8 @@ Para tirar os números das capturas (script do Kelvin, ⬜ ainda não enviado):
 | Requisito do enunciado | Onde está | Situação |
 |---|---|---|
 | 3.1 STM32 justificado, toolchain livre, Makefile, GDB/OpenOCD, Git + README | [proposta](docs/proposta/proposta.md#5-microcontrolador-escolhido), `firmware/` | ✅ |
-| 3.2 Esquemático em blocos, alimentação, consumo e queda de tensão, proteções, ERC | `hardware/cad`, `hardware/pdf`, [cálculos](hardware/README.md#cálculos) | ⬜ aguardando Kelvin (arquivos, proteção das entradas, ERC) |
-| 3.3 Layout 2 camadas, plano de terra, DRC, regras da fabricante, CAD/PDF/Gerber/BOM/3D | `hardware/` | ⬜ aguardando Kelvin (arquivos e DRC) |
+| 3.2 Esquemático em blocos, alimentação, consumo e queda de tensão, proteções, ERC | `hardware/cad`, `hardware/pdf`, [ERC](docs/capturas/erc.txt) | ✅ esquemático e ERC · ⬜ cálculo de consumo/queda de tensão e proteção das entradas |
+| 3.3 Layout 2 camadas, plano de terra, DRC, regras da fabricante, CAD/PDF/Gerber/BOM/3D | `hardware/` | ✅ |
 | 3.4 ≥ 2 saídas e ≥ 2 entradas, mapa de pinos, registradores, debounce justificado | `drivers/gpio.c`, `src/debounce.c`, [mapa](#-mapa-de-pinos) | ✅ |
 | 3.5 Barramento com dispositivo real, protocolo, pull-ups, captura | `drivers/i2c.c`, [protocolo](#-barramento-i2c-e-protocolo-do-bh1750) | ✅ · ⬜ capturas |
 | 3.6 Integração GPIO + barramento, modularidade, sessão de GDB | `src/app.c`, `gdb/sessao.gdb`, [roteiro](docs/depuracao-gdb.md) | ✅ · ⬜ demonstrar |
@@ -399,7 +401,7 @@ Para tirar os números das capturas (script do Kelvin, ⬜ ainda não enviado):
 | Integrante | GitHub | Responsável principal | Revisão |
 |---|---|---|---|
 | Jean | [@jeanlineker](https://github.com/jeanlineker) | **Firmware** (drivers, aplicação, build, depuração) e **README** | Hardware |
-| Kelvin | ⬜ *(preencher o usuário do GitHub)* | **Hardware** (esquemático, layout, Gerber, BOM, cálculos, proteção das entradas) | Firmware |
+| Kelvin | [@KelvinROS](https://github.com/KelvinROS) | **Hardware** (esquemático, layout, Gerber, BOM, cálculos, proteção das entradas) | Firmware |
 
 **Validação e documentação** ficam divididas entre os dois. Kelvin cuida dos testes de hardware
 (T1, T3, T4, T14) e do script de análise das capturas. Jean cuida do plano de testes (que já está escrito,
