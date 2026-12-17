@@ -2,14 +2,17 @@
 
 # 💡 Controle Automático de Iluminação com STM32
 
-**Sistema embarcado de monitoramento de luminosidade e acionamento automático de iluminação**
-**STM32F103C8T6 · BH1750 · I2C · Bare-metal (sem HAL)**
+**Mede a luminosidade com um BH1750 (I2C) e controla por PWM o brilho de um LED de iluminação**
+**STM32F103C8T6 (Blue Pill) · BH1750 · I2C · TIM2/TIM3 · bare-metal, sem HAL**
 
 ![MCU](https://img.shields.io/badge/MCU-STM32F103C8T6-03234B?logo=stmicroelectronics)
-![Linguagem](https://img.shields.io/badge/linguagem-C-A8B9CC?logo=c)
+![Linguagem](https://img.shields.io/badge/linguagem-C11-A8B9CC?logo=c)
 ![Toolchain](https://img.shields.io/badge/toolchain-arm--none--eabi--gcc-blue)
 ![Debug](https://img.shields.io/badge/debug-OpenOCD%20%2B%20GDB-orange)
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
+![CAD](https://img.shields.io/badge/CAD-KiCad%208-314CB0?logo=kicad)
+![Status](https://img.shields.io/badge/status-validação%20em%20bancada-yellow)
+
+<img src="hardware/3d/vista-3d.png" width="560" alt="Vista 3D da placa">
 
 </div>
 
@@ -26,8 +29,8 @@
 7. [Firmware](#-firmware)
 8. [Estrutura do repositório](#-estrutura-do-repositório)
 9. [Como compilar, gravar e depurar](#-como-compilar-gravar-e-depurar)
-10. [Plano de testes e validação](#-plano-de-testes-e-validação)
-11. [Cronograma e status](#-cronograma-e-status)
+10. [Validação](#-validação)
+11. [Atendimento aos requisitos](#-atendimento-aos-requisitos)
 12. [Equipe](#-equipe)
 13. [Fluxo de trabalho no Git](#-fluxo-de-trabalho-no-git)
 14. [Referências](#-referências)
@@ -36,19 +39,20 @@
 
 ## 🔎 Visão geral
 
-Este projeto implementa um sistema embarcado completo, do esquemático ao firmware, que
-**mede a luminosidade de um ambiente** com o sensor digital **BH1750** e **aciona
-automaticamente a iluminação** quando o valor medido fica abaixo de um limite
-configurável pelo usuário por meio de dois botões.
+Sistema embarcado completo, do esquemático ao firmware. Ele **mede a luminosidade** com o
+sensor digital **BH1750** e **acende automaticamente** um LED de iluminação quando a medida
+fica abaixo de um limite que o usuário ajusta em dois botões. Abaixo do limite, o brilho
+(PWM) cresce quanto mais escuro estiver.
 
-O projeto foi desenvolvido como trabalho final da disciplina de Sistemas Embarcados e
-cobre todas as etapas: definição do problema, projeto elétrico, layout da PCB,
-desenvolvimento do firmware e validação com instrumentos.
+O hardware é um **shield de 2 camadas para o Blue Pill**: o módulo encaixa em duas barras
+fêmea e a placa traz os botões, os LEDs e o conector do sensor.
 
 **Premissas de projeto:**
-- Nenhuma "caixa preta": GPIO, I2C e timer são configurados **por acesso direto aos registradores**, sem HAL/CubeMX.
-- Toolchain 100% livre: `arm-none-eabi-gcc`, `make`, `OpenOCD` e `GDB`.
-- Firmware modular, com drivers separados da lógica da aplicação.
+- Nenhuma "caixa preta": clock, GPIO, I2C, timers, SysTick e NVIC são configurados **direto nos
+  registradores**. Até o mapa de registradores ([`stm32f103.h`](firmware/include/stm32f103.h)) foi escrito à mão a partir do RM0008.
+- Toolchain 100 % livre: `arm-none-eabi-gcc`, `make`, OpenOCD e GDB.
+- Firmware modular: drivers separados da lógica, e a lógica testada no PC.
+- Hardware reprodutível: um único script gera esquemático, PCB, Gerber, BOM e PDFs, e verifica tudo antes de gravar.
 
 ---
 
@@ -56,22 +60,25 @@ desenvolvimento do firmware e validação com instrumentos.
 
 | Recurso | Descrição |
 |---|---|
-| 📈 Leitura de luminosidade | Leitura periódica do BH1750 via I2C, resultado em lux |
-| 🔆 Controle automático | Liga a iluminação quando `lux < limite` e desliga quando `lux > limite + histerese` |
-| 🔘 Ajuste do limite | Botão **+** aumenta e botão **−** diminui o limite, em passos fixos |
-| 🧹 Debounce | Filtragem por software das entradas digitais |
-| 🚦 LED de status | Pisca em 1 Hz em operação normal e em 5 Hz em caso de falha de comunicação com o sensor |
-| ⏱️ Timer (opcional) | O TIM2 gera interrupções periódicas que disparam as leituras do sensor |
+| 📈 Leitura de luminosidade | BH1750 via I2C a cada 200 ms (disparo pelo TIM3), resultado em lux |
+| 🔆 Controle automático | Liga quando `lux < limite` e desliga quando `lux > limite + 20 lx` (histerese) |
+| 🌗 Brilho proporcional | PWM de 1 kHz no TIM2_CH3: de 20 % (logo abaixo do limite) a 100 % (escuro total) |
+| 🔘 Ajuste do limite | Botão **+** e botão **−**, em passos de 50 lx, de 50 a 1000 lx |
+| 🧹 Debounce | 20 amostras estáveis de 1 ms (SysTick) |
+| 🚦 LED de status | 1 Hz em operação normal, 5 Hz com falha do sensor |
+| 🛟 Modo seguro | Se o sensor falhar, a luz vai a 100 % e o sistema tenta reconectar a cada 200 ms |
+| 🔧 I2C robusto | Timeout em todas as esperas, recuperação do barramento (9 pulsos de SCL) e reset do periférico |
 
-### Parâmetros da aplicação (valores iniciais)
+### Parâmetros (em [`firmware/include/config.h`](firmware/include/config.h))
 
 | Parâmetro | Valor | Observação |
 |---|---|---|
 | Limite inicial | 300 lx | Iluminação típica de ambiente interno |
-| Passo de ajuste | 50 lx | Por pressionamento de botão |
-| Faixa do limite | 50 a 1000 lx | Saturado nos extremos |
-| Histerese | 20 lx | Evita oscilação do LED perto do limite |
+| Passo de ajuste | 50 lx | Por pressionamento |
+| Faixa do limite | 50 a 1000 lx | Satura nos extremos |
+| Histerese | 20 lx | Evita oscilação perto do limite |
 | Período de leitura | 200 ms | Maior que o tempo de conversão do BH1750 (máx. 180 ms) |
+| PWM | 1 kHz | Acima da percepção de cintilação |
 
 ---
 
@@ -79,186 +86,148 @@ desenvolvimento do firmware e validação com instrumentos.
 
 ### Diagrama de blocos
 
-```mermaid
-flowchart LR
-    PWR["Alimentação<br/>5 V USB → 3,3 V (LDO)"] --> MCU
-    BTN1["Botão +"] -->|PB12| MCU
-    BTN2["Botão −"] -->|PB13| MCU
-    MCU["STM32F103C8T6"] -->|PA8| LED1["LED iluminação"]
-    MCU -->|PB14| LED2["LED status"]
-    MCU <-->|"I2C1 (PB6/PB7)"| SENS["Sensor BH1750"]
-    SWD["Conector SWD<br/>(ST-Link)"] <--> MCU
-```
+![Diagrama de blocos](docs/proposta/diagrama-blocos.png)
 
 ### Fluxo da aplicação
 
 ```mermaid
 flowchart TD
-    A[Reset] --> B["Inicializa clock (72 MHz), GPIO, I2C1, TIM2, SysTick"]
-    B --> C[Configura BH1750: Power On + modo H-Res contínuo]
-    C --> D{Evento?}
-    D -->|"Flag do TIM2 (200 ms)"| E[Lê 2 bytes do BH1750]
-    E --> F{Leitura OK?}
-    F -->|Não| G[Status = ERRO, LED status em 5 Hz]
-    F -->|Sim| H["lux = bruto / 1,2"]
-    H --> I{lux < limite?}
-    I -->|Sim| J[Liga LED iluminação]
-    I -->|"lux > limite + histerese"| K[Desliga LED iluminação]
-    D -->|"Botão + / − (com debounce)"| L[Ajusta limite dentro da faixa]
-    G --> D
-    J --> D
-    K --> D
-    L --> D
+    A[Reset] --> B["Clock 72 MHz (HSE x9), SysTick 1 ms, GPIO"]
+    B --> C["TIM2 PWM 1 kHz · I2C1 100 kHz · BH1750: Power On, Reset, H-Res contínuo"]
+    C --> D["TIM3: interrupção a cada 200 ms"]
+    D --> E{Laço principal}
+    E -->|"a cada 1 ms"| F["Debounce de PA0/PA1"]
+    F -->|"botão aceito"| G["limite ± 50 lx (50..1000)"]
+    E -->|"flag do TIM3"| H{Sensor OK?}
+    H -->|não| I["Tenta reiniciar I2C + BH1750"]
+    H -->|sim| J["Lê 2 bytes: lux = bruto / 1,2"]
+    J -->|falha| K["ERRO: luz 100 %, status 5 Hz"]
+    J -->|ok| L{"lux vs limite"}
+    L -->|"< limite"| M["Liga: brilho 20..100 %"]
+    L -->|"> limite + 20"| N["Desliga"]
+    E --> O["Pisca status (1 Hz / 5 Hz)"]
+    E --> P["WFI: dorme até a próxima interrupção"]
 ```
 
 ---
 
 ## 🔌 Hardware
 
-### Componentes principais
+> Detalhes, cálculos e instruções de montagem em **[`hardware/README.md`](hardware/README.md)**.
+
+| Vista superior | Esquemático |
+|---|---|
+| <img src="hardware/3d/layout-topo.png" width="420"> | <img src="hardware/3d/esquematico.png" width="420"> |
 
 | Ref. | Componente | Função |
 |---|---|---|
-| U1 | STM32F103C8T6 (LQFP48) ou módulo Blue Pill | Microcontrolador Cortex-M3, 72 MHz, 64 KB Flash, 20 KB RAM |
-| U2 | BH1750FVI (módulo GY-302) | Sensor de luminosidade digital I2C, 1 a 65535 lx |
-| U3 | Regulador LDO 3,3 V (ex.: AMS1117-3.3) | Regulação da alimentação |
-| SW1, SW2 | Chave táctil 6×6 mm | Ajuste do limite |
-| D1, D2 | LED 3 mm/0805 | Iluminação e status |
-| J1 | Conector SWD 2×5 ou 1×4 | Gravação e depuração |
-| — | ST-Link V2 | Programador/depurador |
+| U1 | Blue Pill STM32F103C8T6 (em 2 barras fêmea 1x20) | MCU Cortex-M3 72 MHz; traz LDO, cristal, reset, BOOT e SWD |
+| J1 + módulo | BH1750FVI (GY-302) em barra fêmea 1x5 | Sensor de luminosidade I2C, 1 a 65535 lx |
+| R1, R2 | 4,7 kΩ | Pull-ups do I2C |
+| R3, R4 | 10 kΩ | Pull-down dos botões |
+| R5 / R6 | 330 Ω / 1 kΩ | Limitação de corrente de D1 / D2 |
+| SW1, SW2 | Omron B3F-1000 | Botões + e − |
+| D1 / D2 | LED 5 mm branco / verde | Iluminação (PWM) / status |
+| C1 | 100 nF | Desacoplamento junto ao sensor |
 
-A lista completa, com referências e links, está em [`hardware/bom.csv`](hardware/bom.csv).
+BOM completa com códigos de fabricante e links: [`hardware/bom.csv`](hardware/bom.csv).
 
-### Dimensionamento
+**Resumo dos cálculos**
 
-**Pull-ups do I2C** (modo standard, 100 kHz, VDD = 3,3 V):
-
-- Rp mín. = (VDD − V_OL) / I_OL = (3,3 − 0,4) / 3 mA ≈ **0,97 kΩ**
-- Rp máx. = t_r / (0,8473 · C_b) = 1000 ns / (0,8473 · 100 pF) ≈ **11,8 kΩ**
-- **Valor escolhido: 4,7 kΩ.**
-
-> ⚠️ O módulo GY-302 já possui pull-ups na placa. Se o módulo for usado, os pull-ups da
-> placa principal não devem ser montados, para não ficarem em paralelo.
-
-**Resistores dos LEDs:** R = (3,3 V − V_F) / I_F. Para um LED vermelho (V_F ≈ 2,0 V) a
-5 mA, R ≈ 260 Ω, então o valor comercial escolhido é **270 Ω**.
-
-**Consumo estimado:**
-
-| Item | Corrente típica |
+| Item | Resultado |
 |---|---|
-| STM32F103 a 72 MHz | ~36 mA |
-| BH1750 em medição | ~0,2 mA |
-| 2 LEDs | ~10 mA |
-| **Total** | **~46 mA** |
+| Consumo total em 3,3 V | ≈ 43 mA → LDO dissipa ≈ 73 mW; queda no cabo USB ≈ 9 mV |
+| Pull-ups do I2C | faixa válida de 0,97 a 11,8 kΩ → **4,7 kΩ** (t_r ≈ 400 ns) |
+| Corrente dos LEDs | D1 ≈ 1,5 mA, D2 ≈ 1,3 mA (limite de 25 mA por pino) |
+| Botões | 0,33 mA pressionado; ativo em nível alto |
 
-Com o AMS1117 entregando 3,3 V a partir de 5 V, a dissipação fica em
-(5 − 3,3) × 0,046 ≈ **78 mW**, bem abaixo do limite do encapsulamento.
-
-### Projeto da PCB
-
-- 2 camadas, com plano de terra contínuo na camada inferior.
-- Capacitores de desacoplamento de 100 nF junto a cada par VDD/VSS e filtro LC/RC no VDDA.
-- Trilhas do I2C curtas e paralelas, longe de sinais rápidos.
-- Arquivos: [`hardware/`](hardware/), com o projeto CAD, os PDFs do esquemático e do layout, o Gerber e a visualização 3D.
+**PCB:** 74 × 60 mm, 2 camadas, sem vias; face inferior inteira é **plano de GND**; trilhas
+de 0,30 mm (sinais) e 0,50 mm (+3V3); regras da JLCPCB com folga. O gerador sai com
+**0 erros** de DRC/conectividade e esquemático × PCB idênticos.
 
 ---
 
 ## 📍 Mapa de pinos
 
-| Pino | Função | Modo | Nível lógico | Conector |
+| Pino | Função | Configuração (CRL) | Nível lógico | Conector / componente |
 |---|---|---|---|---|
-| PB6 | I2C1_SCL | Alternate function, open-drain | 3,3 V, pull-up 4,7 kΩ | J2 (sensor) |
-| PB7 | I2C1_SDA | Alternate function, open-drain | 3,3 V, pull-up 4,7 kΩ | J2 (sensor) |
-| PB12 | Botão + | Entrada com pull-up | Ativo em nível baixo | SW1 |
-| PB13 | Botão − | Entrada com pull-up | Ativo em nível baixo | SW2 |
-| PA8 | LED iluminação | Saída push-pull, 2 MHz | Ativo em nível alto | D1 |
-| PB14 | LED status | Saída push-pull, 2 MHz | Ativo em nível alto | D2 |
-| PA13 | SWDIO | Depuração | 3,3 V | J1 |
-| PA14 | SWCLK | Depuração | 3,3 V | J1 |
-| NRST | Reset | Entrada | Ativo em nível baixo | J1 / botão de reset |
-| BOOT0 | Seleção de boot | Pull-down 10 kΩ | 0 = boot pela Flash | — |
+| PA0 | Botão **+** | Entrada flutuante (`0x4`) + pull-down externo 10 kΩ | Ativo em 1 (3,3 V) | SW1, R3 |
+| PA1 | Botão **−** | Entrada flutuante (`0x4`) + pull-down externo 10 kΩ | Ativo em 1 (3,3 V) | SW2, R4 |
+| PA2 | LED de iluminação (TIM2_CH3) | AF push-pull 2 MHz (`0xA`) | PWM 0–3,3 V, 1 kHz | R5, D1 |
+| PA3 | LED de status | Saída push-pull 2 MHz (`0x2`) | Ativo em 1 | R6, D2 |
+| PB6 | I2C1_SCL | AF open-drain 2 MHz (`0xE`) | 3,3 V, pull-up 4,7 kΩ | J1.3, R1 |
+| PB7 | I2C1_SDA | AF open-drain 2 MHz (`0xE`) | 3,3 V, pull-up 4,7 kΩ | J1.4, R2 |
+| 3V3 (pad 20) | Alimentação das cargas | — | 3,3 V | J1.1, SW1, SW2, R1, R2, C1 |
+| GND (pads 19/39/40) | Terra | — | — | Plano inferior, J1.2, J1.5 (ADDR) |
+| PA13 / PA14 | SWDIO / SWCLK | Padrão após o reset | 3,3 V | Conector SWD do Blue Pill |
 
 ---
 
 ## 📡 Barramento I2C e protocolo do BH1750
 
-### Configuração do barramento
-
 | Parâmetro | Valor |
 |---|---|
-| Periférico | I2C1 |
+| Periférico | I2C1 (PB6/PB7, sem remapeamento) |
 | Modo | Standard mode, **100 kHz** |
-| Clock do periférico (PCLK1) | 36 MHz |
-| `I2C_CR2.FREQ` | 36 |
+| PCLK1 | 36 MHz → `I2C_CR2.FREQ = 36` |
 | `I2C_CCR` | 36 MHz / (2 × 100 kHz) = **180** |
-| `I2C_TRISE` | 36 + 1 = **37** |
-| Endereço do BH1750 | **0x23** (ADDR em nível baixo), ou 0x5C com ADDR em nível alto |
+| `I2C_TRISE` | 1000 ns × 36 MHz + 1 = **37** |
+| Endereço | **0x23** (ADDR em GND) → 0x46 (W) / 0x47 (R) |
 
-### Comandos utilizados
-
-| Comando | Código | Descrição |
+| Comando | Código | Uso |
 |---|---|---|
-| Power On | `0x01` | Liga o sensor e o deixa aguardando comando de medição |
+| Power On | `0x01` | Inicialização |
 | Reset | `0x07` | Zera o registrador de dados |
-| Continuously H-Resolution Mode | `0x10` | Medição contínua, resolução de 1 lx, ~120 ms por medição |
+| Continuously H-Resolution Mode | `0x10` | Medição contínua, 1 lx, ~120 ms (máx. 180 ms) |
 
-### Formato dos quadros
-
-**Escrita de comando:**
 ```
-S | 0x23 + W (0x46) | ACK | CMD | ACK | P
-```
-
-**Leitura da medição:**
-```
-S | 0x23 + R (0x47) | ACK | MSB | ACK (master) | LSB | NACK (master) | P
+Escrita de comando:  S | 0x46 | A | CMD | A | P
+Leitura da medida:   S | 0x47 | A | MSB | A (mestre) | LSB | N (mestre) | P
+Conversão:           lux = ((MSB << 8) | LSB) / 1,2      (no firmware: bruto × 5 / 6)
 ```
 
-**Conversão:** `lux = ((MSB << 8) | LSB) / 1,2`
-
-As capturas do analisador lógico ficam em [`validacao/`](validacao/).
+A leitura de 2 bytes segue a sequência do RM0008 §26.3.3 (POS = 1 e NACK programado antes de
+limpar ADDR), que evita o problema de byte extra descrito na errata ES096.
 
 ---
 
 ## 🧠 Firmware
 
-### Arquitetura em camadas
+### Camadas
 
 ```
-┌─────────────────────────────────────────┐
-│  Aplicação  (src/app.c, src/main.c)     │  Lógica de limite, histerese, estados
-├─────────────────────────────────────────┤
-│  Driver de dispositivo (drivers/bh1750) │  Comandos e conversão para lux
-├─────────────────────────────────────────┤
-│  Drivers de periférico                  │  gpio · i2c · tim · systick · clock
-├─────────────────────────────────────────┤
-│  Registradores (CMSIS / stm32f103xb.h)  │  Acesso direto: RCC, GPIOx, I2C1, TIM2
-└─────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│ Aplicação     src/main.c · src/app.c                     │  integração, estados, LED de status
+├──────────────────────────────────────────────────────────┤
+│ Lógica pura   src/controle.c · src/debounce.c            │  testada no PC (make test)
+├──────────────────────────────────────────────────────────┤
+│ Dispositivo   drivers/bh1750.c                           │  comandos e conversão para lux
+├──────────────────────────────────────────────────────────┤
+│ Periféricos   drivers/clock · systick · gpio · i2c · tim │  só acesso a registradores
+├──────────────────────────────────────────────────────────┤
+│ Registradores include/stm32f103.h (escrito à mão)        │  RCC, FLASH, GPIO, AFIO, I2C, TIM, NVIC
+└──────────────────────────────────────────────────────────┘
 ```
 
-### Periféricos e registradores usados
+### Periféricos e registradores
 
-| Periférico | Registradores principais | Uso |
+| Periférico | Registradores | Uso |
 |---|---|---|
-| RCC | `CR`, `CFGR`, `APB1ENR`, `APB2ENR` | Clock de 72 MHz (HSE 8 MHz × PLL 9) e habilitação dos periféricos |
-| GPIOA/GPIOB | `CRL`, `CRH`, `IDR`, `ODR`, `BSRR` | Botões, LEDs e pinos do I2C |
+| RCC / FLASH | `CR`, `CFGR`, `APB1ENR`, `APB2ENR`, `APB1RSTR`, `ACR` | 72 MHz (HSE 8 MHz × 9), 2 wait states, clocks e reset do I2C |
+| GPIOA / GPIOB | `CRL`, `IDR`, `ODR`, `BSRR`, `BRR` | Botões, LEDs, pinos do I2C e recuperação do barramento |
 | I2C1 | `CR1`, `CR2`, `CCR`, `TRISE`, `DR`, `SR1`, `SR2` | Comunicação com o BH1750 |
-| TIM2 | `PSC`, `ARR`, `DIER`, `SR`, `CR1` | Interrupção a cada 200 ms |
-| NVIC | `ISER` | Habilita a interrupção `TIM2_IRQn` |
-| SysTick | `LOAD`, `VAL`, `CTRL` | Base de tempo de 1 ms (debounce e piscar do LED de status) |
+| TIM2 | `PSC=71`, `ARR=999`, `CCMR2`, `CCER`, `CCR3` | PWM de 1 kHz no PA2 |
+| TIM3 | `PSC=7199`, `ARR=1999`, `DIER`, `SR` | Interrupção a cada 200 ms |
+| SysTick | `LOAD=71999`, `CTRL` | Base de tempo de 1 ms |
+| NVIC | `ISER`, `IP` | Habilita `TIM3_IRQn` (29) |
 
-### Temporização
+### Decisões
 
-- **TIM2:** clock de 72 MHz, `PSC = 7199`, o que resulta em 10 kHz; com `ARR = 1999`, o período é **200 ms**.
-- **Debounce:** os botões são amostrados a cada 1 ms (SysTick). Uma mudança só é aceita depois de **20 ms estáveis**, um valor acima do tempo típico de trepidação de chaves tácteis (5 a 10 ms).
-- **Rotina de interrupção mínima:** a ISR do TIM2 apenas sinaliza uma flag. A leitura I2C acontece no laço principal.
-
-### Tratamento de erros
-
-- Todas as esperas por flags do I2C (`SB`, `ADDR`, `TXE`, `RXNE`, `BTF`) têm timeout.
-- Em caso de NACK ou timeout, o driver gera STOP, devolve um código de erro e a aplicação entra no estado `ERRO`, com o LED de status em 5 Hz.
-- A cada novo ciclo, a aplicação tenta reinicializar o sensor.
+- **ISRs mínimas:** o SysTick só conta milissegundos e o TIM3 só levanta uma flag. A transação I2C (~0,4 ms) roda no laço principal.
+- **Timeouts em tudo:** nenhuma espera por flag do I2C pode travar o sistema (5 ms no máximo).
+- **Primeira leitura descartada:** depois de (re)iniciar o sensor, o primeiro valor ainda é o registrador zerado.
+- **WFI no laço:** o núcleo dorme entre interrupções.
+- **Uso de memória:** ≈ 2,8 KB de Flash e 76 B de RAM estática (+ 1 KB de pilha reservada).
 
 ---
 
@@ -267,35 +236,30 @@ As capturas do analisador lógico ficam em [`validacao/`](validacao/).
 ```
 stm32-controle-iluminacao/
 ├── firmware/
-│   ├── Makefile
-│   ├── openocd.cfg
-│   ├── stm32f103c8.ld           # linker script
-│   ├── startup_stm32f103.s      # vetor de interrupções e Reset_Handler
-│   ├── include/                 # cabeçalhos CMSIS e de registradores
-│   ├── drivers/
-│   │   ├── clock.c/.h
-│   │   ├── gpio.c/.h
-│   │   ├── i2c.c/.h
-│   │   ├── tim.c/.h
-│   │   ├── systick.c/.h
-│   │   └── bh1750.c/.h
-│   └── src/
-│       ├── main.c
-│       └── app.c/.h
+│   ├── Makefile                 # make | size | flash | debug-server | gdb | test | clean
+│   ├── openocd.cfg              # ST-Link V2 + STM32F1 via SWD
+│   ├── stm32f103c8.ld           # linker script (64 KB Flash, 20 KB RAM)
+│   ├── startup/startup_stm32f103.c   # vetores e Reset_Handler (em C)
+│   ├── include/                 # stm32f103.h (registradores) e config.h (pinos/parâmetros)
+│   ├── drivers/                 # clock, systick, gpio, i2c, tim, bh1750
+│   ├── src/                     # main, app, controle, debounce
+│   ├── test/testes.c            # testes unitários da lógica (rodam no PC)
+│   └── gdb/sessao.gdb           # roteiro de depuração
 ├── hardware/
-│   ├── cad/                     # projeto (KiCad)
+│   ├── README.md                # decisões, cálculos, regras da fabricante, montagem
+│   ├── cad/                     # projeto KiCad 8 (.kicad_pro/.kicad_sch/.kicad_pcb + libs + .kicad_dru)
 │   ├── pdf/                     # esquemático e layout em PDF
-│   ├── gerber/
-│   ├── 3d/                      # renderizações
-│   └── bom.csv
+│   ├── gerber/                  # Gerber X2 + furação + .zip para a fábrica
+│   ├── 3d/                      # capturas do layout e vista 3D
+│   ├── bom.csv                  # lista de materiais com links
+│   └── scripts/                 # gerador e verificador do hardware
 ├── docs/
-│   ├── proposta.pdf
-│   ├── diagrama-blocos.png
-│   └── plano-de-testes.md
-├── validacao/
-│   ├── capturas/                # analisador lógico / osciloscópio
-│   └── fotos/
-├── relatorio/
+│   ├── proposta/                # proposta + diagrama de blocos
+│   ├── plano-de-testes.md       # testes T0–T14 com critérios de sucesso
+│   ├── depuracao-gdb.md         # roteiro da sessão de GDB e valores esperados
+│   ├── capturas/                # evidências das medições (analisador lógico, multímetro)
+│   └── relatorio/relatorio.md   # relatório final
+├── validacao/scripts/analisa_captura.py   # mede I2C/PWM/bordas a partir do CSV do analisador
 └── README.md
 ```
 
@@ -305,115 +269,105 @@ stm32-controle-iluminacao/
 
 ### Pré-requisitos
 
-| Ferramenta | Versão testada | Instalação (Ubuntu/Debian) |
-|---|---|---|
-| arm-none-eabi-gcc | 13.x | `sudo apt install gcc-arm-none-eabi` |
-| make | 4.x | `sudo apt install make` |
-| OpenOCD | 0.12 | `sudo apt install openocd` |
-| GDB | 12+ | `sudo apt install gdb-multiarch` |
-
-No Windows, recomenda-se o WSL2 ou o [xPack](https://xpack-dev-tools.github.io/) para o toolchain e o OpenOCD.
-
-### Ligação do ST-Link
-
-| ST-Link | Placa |
+| Ferramenta | Instalação (Ubuntu/Debian) |
 |---|---|
-| SWDIO | PA13 / SWDIO |
-| SWCLK | PA14 / SWCLK |
+| arm-none-eabi-gcc | `sudo apt install gcc-arm-none-eabi` |
+| make | `sudo apt install make` |
+| OpenOCD | `sudo apt install openocd` |
+| GDB | `sudo apt install gdb-multiarch` |
+| Python 3 + matplotlib + numpy + pillow (só para regenerar o hardware) | `sudo apt install python3-matplotlib python3-numpy python3-pil` |
+
+No Windows, use o WSL2 ou os pacotes [xPack](https://xpack-dev-tools.github.io/) do toolchain e do OpenOCD.
+
+### Ligação do ST-Link V2 ao conector SWD do Blue Pill
+
+| ST-Link | Blue Pill |
+|---|---|
+| SWDIO | DIO |
+| SWCLK | CLK (DCLK) |
 | GND | GND |
-| 3.3V | 3V3 |
+| 3.3V | 3.3 |
+
+> Com o ST-Link alimentando a placa pelo 3,3 V, **não** ligue o USB do Blue Pill ao mesmo tempo.
 
 ### Compilar
 
 ```bash
 git clone https://github.com/jeanlineker/stm32-controle-iluminacao.git
 cd stm32-controle-iluminacao/firmware
-make            # gera build/firmware.elf, .bin e .hex
-make size       # mostra o uso de Flash e RAM
-make clean      # remove os arquivos de build
+make            # build/firmware.elf, .bin, .hex e .map + uso de memória
+make test       # testes da lógica no PC (gcc nativo)
+make clean
 ```
+
+Sem o GCC da ARM instalado, também compila com LLVM: `make TOOLCHAIN=llvm` (clang + ld.lld).
 
 ### Gravar
 
 ```bash
-make flash
+make flash      # openocd -f openocd.cfg -c "program build/firmware.elf verify reset exit"
 ```
 
-Esse alvo equivale a:
-
-```bash
-openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
-        -c "program build/firmware.elf verify reset exit"
-```
-
-> 💡 Placas Blue Pill com chip clone (CKS32/GD32) podem retornar um IDCODE diferente.
-> Nesse caso, use `-c "set CPUTAPID 0x2ba01477"` antes de carregar `stm32f1x.cfg`.
+> 💡 Blue Pills com chip clone (CKS32/CS32) devolvem outro IDCODE ("UNEXPECTED idcode").
+> Descomente `set CPUTAPID 0x2ba01477` em [`firmware/openocd.cfg`](firmware/openocd.cfg).
 
 ### Depurar
 
-Terminal 1:
-
 ```bash
-make debug-server        # openocd -f interface/stlink.cfg -f target/stm32f1x.cfg
+make debug-server   # terminal 1
+make gdb            # terminal 2: conecta, grava, reseta e cria os breakpoints
 ```
 
-Terminal 2:
+Dentro do GDB: `continue`, `estado`, `regs_gpio`, `regs_i2c`, `regs_tim`. O roteiro completo
+e os valores esperados de cada registrador estão em [`docs/depuracao-gdb.md`](docs/depuracao-gdb.md).
+
+### Regenerar o hardware
 
 ```bash
-gdb-multiarch build/firmware.elf
-(gdb) target extended-remote :3333
-(gdb) monitor reset halt
-(gdb) load
-(gdb) break app_update
-(gdb) continue
-(gdb) print lux_atual                     # variável da aplicação
-(gdb) print limite_lux
-(gdb) print/x *(uint32_t*)0x40005414      # I2C1->SR1
-(gdb) print/x *(uint32_t*)0x40010C0C      # GPIOB->ODR
-(gdb) print/x *(uint32_t*)0x40000010      # TIM2->SR
+python3 hardware/scripts/gerar_hardware.py   # verifica e regrava cad/, pdf/, gerber/, 3d/ e bom.csv
 ```
 
 ---
 
-## ✅ Plano de testes e validação
+## ✅ Validação
 
-| ID | Teste | Método | Critério de sucesso |
-|---|---|---|---|
-| T1 | Alimentação | Multímetro na saída do regulador | 3,3 V ± 5% |
-| T2 | Gravação e depuração | OpenOCD + GDB | Gravação verificada e breakpoint atingido |
-| T3 | Saídas digitais | Escrita em `BSRR` via GDB | LEDs acendem e apagam conforme o comando |
-| T4 | Entradas e debounce | Analisador lógico no botão + contador no firmware | 1 pressionamento resulta em exatamente 1 incremento (em 20 tentativas) |
-| T5 | Frequência do I2C | Analisador lógico em SCL | 100 kHz ± 10% |
-| T6 | Quadro I2C | Decodificador I2C do analisador | Endereço 0x23, ACK do escravo, comando 0x10 e 2 bytes lidos |
-| T7 | Período de leitura | Analisador lógico (intervalo entre quadros) | 200 ms ± 1% |
-| T8 | Leitura de lux | Comparação com luxímetro (ou app de celular) | Erro < 20% |
-| T9 | Controle automático | Cobrir e descobrir o sensor | LED liga abaixo do limite e desliga acima de limite + histerese |
-| T10 | Ajuste do limite | Botões + leitura da variável via GDB | Passo de 50 lx, saturação em 50 e 1000 lx |
-| T11 | Falha do sensor | Desconectar o BH1750 em operação | LED de status em 5 Hz, sem travamento; volta ao normal ao reconectar |
+O plano completo, com método, instrumento e critério de cada teste, está em
+[`docs/plano-de-testes.md`](docs/plano-de-testes.md). Os resultados vão para o
+[relatório](docs/relatorio/relatorio.md) e as evidências para [`docs/capturas/`](docs/capturas/).
 
-Os resultados obtidos e a comparação com o esperado estão no [relatório](relatorio/).
-
----
-
-## 📅 Cronograma e status
-
-| Etapa | Responsável | Status |
+| ID | Teste | Critério |
 |---|---|---|
-| Proposta aprovada pelo professor | Jean e Kelvin | ⬜ |
-| Toolchain, Makefile e primeira gravação | Kelvin | ⬜ |
-| Esquemático (ERC sem erros) | Jean | ⬜ |
-| Driver GPIO + debounce | Kelvin | ⬜ |
-| Driver I2C + BH1750 | Kelvin | ⬜ |
-| Layout da PCB (DRC sem erros), Gerber, BOM | Jean | ⬜ |
-| TIM2 + aplicação integrada | Kelvin | ⬜ |
-| Plano de testes | Jean | ⬜ |
-| Validação com analisador lógico | Jean | ⬜ |
-| Sessão de depuração com GDB | Kelvin | ⬜ |
-| Relatório final | Jean | ⬜ |
+| T0 | Testes unitários (`make test`) | 0 falhas (**atual: 55/55 ✅**) |
+| T1 | Tensão de 3V3 com carga | 3,3 V ± 5 % |
+| T2 | Gravação via SWD | `Verified OK` |
+| T3 | Saídas pelo BSRR (GDB) | LEDs obedecem |
+| T4 | 20 pressionamentos | exatamente 20 eventos |
+| T5–T7 | I2C no analisador lógico | 100 kHz ± 10 %; 0x23 + ACK; 200 ms ± 1 % |
+| T8 | Lux × luxímetro | erro < 20 % |
+| T9–T10 | Controle e ajuste do limite | histerese de 20 lx; passo de 50 lx; 50–1000 lx |
+| T11 | Sensor desconectado | status 5 Hz, luz 100 %, retomada automática |
+| T12 | PWM | 1 kHz; duty = brilho |
+| T13 | Sessão de GDB | registradores conforme a tabela |
+| T14 | ERC/DRC no KiCad | 0 erros |
 
-Legenda: ⬜ pendente · 🟨 em andamento · ✅ concluído
+Para tirar os números das capturas: `python3 validacao/scripts/analisa_captura.py i2c captura.csv`.
 
-O acompanhamento detalhado está nas [Issues](../../issues) e nas [Milestones](../../milestones).
+---
+
+## 📋 Atendimento aos requisitos
+
+| Requisito do enunciado | Onde está | Situação |
+|---|---|---|
+| 3.1 STM32 justificado, toolchain livre, Makefile, GDB/OpenOCD, Git + README | [proposta](docs/proposta/proposta.md#5-microcontrolador-escolhido), `firmware/` | ✅ |
+| 3.2 Esquemático em blocos, alimentação, consumo e queda de tensão, proteções, ERC | `hardware/cad`, `hardware/pdf`, [cálculos](hardware/README.md#cálculos) | ✅ projeto · ⬜ rodar o ERC no KiCad |
+| 3.3 Layout 2 camadas, plano de terra, DRC, regras da fabricante, CAD/PDF/Gerber/BOM/3D | `hardware/` | ✅ projeto · ⬜ rodar o DRC no KiCad |
+| 3.4 ≥ 2 saídas e ≥ 2 entradas, mapa de pinos, registradores, debounce justificado | `drivers/gpio.c`, `src/debounce.c`, [mapa](#-mapa-de-pinos) | ✅ |
+| 3.5 Barramento com dispositivo real, protocolo, pull-ups, captura | `drivers/i2c.c`, [protocolo](#-barramento-i2c-e-protocolo-do-bh1750) | ✅ · ⬜ capturas |
+| 3.6 Integração GPIO + barramento, modularidade, sessão de GDB | `src/app.c`, `gdb/sessao.gdb`, [roteiro](docs/depuracao-gdb.md) | ✅ · ⬜ demonstrar |
+| 3.7 Plano de testes, relatório, contribuição de cada um | `docs/` | ✅ estrutura · ⬜ medições |
+| Opcional (2 alunos ⇒ ≥ 1): **timer** na leitura (TIM3) e na atuação (TIM2 PWM) | `drivers/tim.c` | ✅ |
+
+⬜ = depende da bancada (placa montada, analisador lógico, KiCad).
 
 ---
 
@@ -421,35 +375,40 @@ O acompanhamento detalhado está nas [Issues](../../issues) e nas [Milestones](.
 
 | Integrante | GitHub | Responsável principal | Revisão |
 |---|---|---|---|
-| Jean | [@jeanlineker](https://github.com/jeanlineker) | Hardware (esquemático, layout, BOM) e Validação/Documentação | Firmware |
-| Kelvin | [@usuario-do-kelvin](https://github.com/usuario-do-kelvin) | Firmware (drivers, aplicação, build, depuração) | Hardware e relatório |
+| Jean | [@jeanlineker](https://github.com/jeanlineker) | **Firmware** (drivers, aplicação, build, depuração) e **README** | Hardware |
+| Kelvin | — | **Hardware** (esquemático, layout, Gerber, BOM, cálculos) | Firmware |
+
+**Validação e documentação** ficam divididas entre os dois. Kelvin cuida do plano de testes, dos testes de
+hardware (T1, T3, T4, T14) e do script de análise. Jean cuida dos testes de comunicação e firmware
+(T2, T5–T13), da sessão de GDB e da redação do relatório. As conclusões são feitas em conjunto.
 
 ---
 
 ## 🌿 Fluxo de trabalho no Git
 
-- `main`: versão estável, protegida; recebe alterações apenas via Pull Request.
-- Branches por tarefa: `hw/esquematico`, `fw/driver-i2c`, `docs/plano-testes`, e assim por diante.
-- Todo Pull Request é **revisado pelo outro integrante** antes do merge.
-- Mensagens de commit no formato `tipo(escopo): descrição`. Exemplos:
-  - `feat(i2c): adiciona leitura com timeout`
-  - `fix(gpio): corrige configuração do CRH para PB12`
-  - `docs(readme): atualiza mapa de pinos`
-  - `hw(pcb): reposiciona capacitores de desacoplamento`
+- `main`: versão estável. Cada integrante faz commits com a **própria conta** (o histórico é usado na avaliação).
+- Branches por tarefa: `fw/driver-i2c`, `hw/layout`, `docs/relatorio`...; Pull Request revisado pelo outro integrante.
+- Mensagens no formato `tipo(escopo): descrição`. Exemplos:
+  - `feat(i2c): adiciona leitura de 2 bytes com POS/NACK`
+  - `fix(gpio): corrige nibble de PA2 no CRL`
+  - `hw(pcb): reposiciona C1 junto ao J1`
+  - `docs(relatorio): adiciona captura do T7`
 
 ---
 
 ## 📚 Referências
 
-- STMicroelectronics — *RM0008: STM32F101xx/102xx/103xx/105xx/107xx Reference Manual*
-- STMicroelectronics — *STM32F103x8/xB Datasheet (DS5319)*
-- STMicroelectronics — *PM0056: STM32F10xxx Cortex-M3 Programming Manual*
-- STMicroelectronics — *Errata sheet ES096 (limitações do periférico I2C)*
-- ROHM Semiconductor — *BH1750FVI Datasheet*
-- NXP — *UM10204: I2C-bus specification and user manual*
+- STMicroelectronics: *RM0008 Reference Manual* (STM32F101/102/103/105/107)
+- STMicroelectronics: *DS5319 Datasheet STM32F103x8/xB*
+- STMicroelectronics: *PM0056 Cortex-M3 Programming Manual*
+- STMicroelectronics: *ES096 Errata sheet* (limitações do I2C)
+- ROHM: *BH1750FVI Datasheet*
+- NXP: *UM10204 I2C-bus specification and user manual*
+- Omron: *B3F Tactile Switch Datasheet*
+- JLCPCB: *PCB Manufacturing Capabilities*
 
 ---
 
 <div align="center">
-Projeto acadêmico — Disciplina de Sistemas Embarcados · 2026
+Projeto acadêmico · Disciplina de Sistemas Embarcados · 2026
 </div>
