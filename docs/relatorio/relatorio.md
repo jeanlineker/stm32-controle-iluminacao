@@ -64,7 +64,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 
 | Item | Valor |
 |---|---|
-| Flash usada | 4,2 KB de 64 KB (medido com clang/lld; confirmar com `arm-none-eabi-size`: ⬜) |
+| Flash usada | 2816 B (text) + 4 B (data), medido com `arm-none-eabi-size` |
 | RAM estática | 76 B de .bss + 1 KB de pilha reservada |
 | Testes unitários (`make test`) | 55 verificações, 0 falhas |
 
