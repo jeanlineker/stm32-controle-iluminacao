@@ -50,3 +50,11 @@ Após o reset das 10:13:48 (1658 transações): nacks = 0, timeouts = 0.
 == T3: LED verde (D2, PA3)
 Escrita no BSRR (set *(unsigned*)0x40010810 = 0x8): ODR e IDR do PA3 foram a 1 (pino em nível alto) e a 0 com 0x80000.
 Observação visual: o LED verde NÃO acendeu. Defeito na ligação (pino -> R6 -> D2 -> GND), em investigação.
+
+== Rodada das 11:00 (após refazer a solda do A3 e o 3V3 da protoboard)
+Antes: SCL e SDA (PB6/PB7) = 0, SR2.BUSY = 1, PA0/PA1 = 0, 0 transações (3V3 não chegava aos pull-ups nem ao sensor).
+Depois: PB6/PB7 = 1, SR2 = 0, PA0/PA1 = 1 em repouso.
+estado_app = APP_OK; transacoes 160 -> 243 em 17 s (~5/s); nacks = 0; timeouts = 1 (da queda); reinicios = 1975 (acumulados na queda)
+sensor coberto:   lux_atual = 0    brilho_atual = 100  TIM2 CCR3 = 1000
+sala (limite 300): lux_atual = 214  brilho_atual = 42   TIM2 CCR3 = 420   (20 + 80*(300-214)/300 = 42,7 -> 42)
+LED verde (PA3): ODR e IDR do PA3 alternam; LED pisca (T3 ok).

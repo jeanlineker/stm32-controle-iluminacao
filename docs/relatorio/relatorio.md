@@ -89,7 +89,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 | T0 | 0 falhas | 60 verificações, 0 falhas | ✅ |
 | T1 | 3,3 V ± 5 % | ST-Link mediu 3,25 V (referência); ⬜ medir com multímetro | ⬜ |
 | T2 | `Verified OK` | `Verified OK` (`capturas/bancada_2026-12-18.txt`) | ✅ |
-| T3 | LEDs respondem ao BSRR | PA3 e PA2 respondem ao BSRR nos registradores; **LED verde não acendeu** (ligação em investigação) | ⬜ |
+| T3 | LEDs respondem ao BSRR | PA3 responde ao BSRR e o LED verde pisca (1 Hz com sensor ok, 5 Hz com falha) depois de refeita a solda do pino A3; D1 (branco) acende com o PWM | ✅ |
 | T4 | eventos = apertos; trepidação < 20 ms | 26/26 eventos (botão +), 0 no botão −; ⬜ trepidação no analisador | ✅ |
 | T5 | 100 kHz ± 10 % | ⬜ ___ kHz | ⬜ |
 | T6 | 0x23 + ACK, 2 bytes, NACK final | ⬜ | ⬜ |
@@ -98,7 +98,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 | T9 | liga < limite, desliga > limite + 20 | liga com lux 0 e desliga com lux 214 (limite 100); ⬜ ponto exato da histerese | ⬜ |
 | T10 | passo 50; 50 ≤ limite ≤ 1000 | passo de 50 lx; satura em 50 e em 1000 | ✅ |
 | T11 | 5 Hz + modo seguro, retoma sozinho | modo seguro (luz 100 %) e retomada automática confirmados várias vezes; ⬜ LED de status a 5 Hz e tempo de retomada | ⬜ |
-| T12 | 1 kHz; duty = brilho | `CCR3` = 0 e 1000 (0 % e 100 %); ⬜ frequência e duty no analisador | ⬜ |
+| T12 | 1 kHz; duty = brilho | `CCR3` = 0, 420 e 1000 (0 %, 42 % e 100 %); 42 % confere com a fórmula (lux 214, limite 300); ⬜ frequência e duty no analisador | ⬜ |
 | T13 | registradores conforme a tabela | todos conforme a tabela (GPIOB CRL = `0xEE484444`, ver nota); ⬜ sessão completa com breakpoint | ✅ |
 | T14 | ERC/DRC sem erros | 0 erros / 0 avisos (KiCad 10.0.8) | ✅ |
 
