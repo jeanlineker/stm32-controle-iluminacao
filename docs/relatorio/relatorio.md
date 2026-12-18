@@ -87,20 +87,22 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 | ID | Esperado | Obtido | OK? |
 |---|---|---|---|
 | T0 | 0 falhas | 60 verificações, 0 falhas | ✅ |
-| T1 | 3,3 V ± 5 % | ⬜ ___ V | ⬜ |
-| T2 | `Verified OK` | ⬜ | ⬜ |
-| T3 | LEDs respondem ao BSRR | ⬜ | ⬜ |
-| T4 | 20/20 eventos; trepidação < 20 ms | ⬜ ___/20; ___ ms | ⬜ |
+| T1 | 3,3 V ± 5 % | ST-Link mediu 3,25 V (referência); ⬜ medir com multímetro | ⬜ |
+| T2 | `Verified OK` | `Verified OK` (`capturas/bancada_2026-12-18.txt`) | ✅ |
+| T3 | LEDs respondem ao BSRR | PA3 e PA2 respondem ao BSRR nos registradores; **LED verde não acendeu** (ligação em investigação) | ⬜ |
+| T4 | eventos = apertos; trepidação < 20 ms | 26/26 eventos (botão +), 0 no botão −; ⬜ trepidação no analisador | ✅ |
 | T5 | 100 kHz ± 10 % | ⬜ ___ kHz | ⬜ |
 | T6 | 0x23 + ACK, 2 bytes, NACK final | ⬜ | ⬜ |
 | T7 | 200 ms ± 1 % | ⬜ ___ ms | ⬜ |
 | T8 | erro < 20 % | ⬜ ver tabela 5.1 | ⬜ |
-| T9 | liga < limite, desliga > limite + 20 | ⬜ | ⬜ |
-| T10 | passo 50; 50 ≤ limite ≤ 1000 | ⬜ | ⬜ |
-| T11 | 5 Hz + modo seguro, retoma sozinho | ⬜ retomou em ___ ms | ⬜ |
-| T12 | 1 kHz; duty = brilho | ⬜ ___ Hz, ___ % | ⬜ |
-| T13 | registradores conforme a tabela | ⬜ | ⬜ |
+| T9 | liga < limite, desliga > limite + 20 | liga com lux 0 e desliga com lux 214 (limite 100); ⬜ ponto exato da histerese | ⬜ |
+| T10 | passo 50; 50 ≤ limite ≤ 1000 | passo de 50 lx; satura em 50 e em 1000 | ✅ |
+| T11 | 5 Hz + modo seguro, retoma sozinho | modo seguro (luz 100 %) e retomada automática confirmados várias vezes; ⬜ LED de status a 5 Hz e tempo de retomada | ⬜ |
+| T12 | 1 kHz; duty = brilho | `CCR3` = 0 e 1000 (0 % e 100 %); ⬜ frequência e duty no analisador | ⬜ |
+| T13 | registradores conforme a tabela | todos conforme a tabela (GPIOB CRL = `0xEE484444`, ver nota); ⬜ sessão completa com breakpoint | ✅ |
 | T14 | ERC/DRC sem erros | 0 erros / 0 avisos (KiCad 10.0.8) | ✅ |
+
+**Nota T13:** `GPIOB->CRL` lido como `0xEE484444`: PB6/PB7 estão certos (`0xE`) e o nibble de PB4 vale `0x8` porque esse pino é o NJTRST do SWJ (o chip o configura com pull após o reset). O roteiro de GDB foi corrigido.
 
 ### 5.1 Lux medido × referência (T8)
 

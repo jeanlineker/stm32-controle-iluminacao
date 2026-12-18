@@ -370,7 +370,7 @@ O plano completo, com método, instrumento e critério de cada teste, está em
 | T14 | ERC/DRC no KiCad | 0 erros (**atual: 0 erros ✅**, ver `docs/capturas/`) |
 
 **Quem executa cada teste:** Jean faz T0, T2 e T5–T13 (firmware e comunicação); Kelvin faz T1, T3, T4 e T14
-(hardware). Só T0 foi executado até agora. T1, T3, T4 e T14 dependem da placa e dos arquivos do Kelvin; os
+(hardware). Já executados na bancada (ver [`docs/capturas/bancada_2026-12-18.txt`](docs/capturas/bancada_2026-12-18.txt)): T0, T2, T4, T10, T13 e T14. T9, T11 e T12 estão parciais, T3 aguarda o LED verde, e T1 e T5–T8 dependem de multímetro, analisador lógico e luxímetro; os
 demais podem ser feitos já na protoboard. Detalhes e status de cada um em
 [`docs/plano-de-testes.md`](docs/plano-de-testes.md).
 

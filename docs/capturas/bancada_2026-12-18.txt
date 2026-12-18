@@ -1,0 +1,52 @@
+Leituras de bancada via OpenOCD + GDB (ST-Link V2J37, Blue Pill, BH1750 na protoboard)
+Data: 2026-12-18. Firmware: commit 288d987 (botões ativos em nível baixo). Toolchain: xPack GCC 15.2.1, OpenOCD 0.12.0+dev.
+
+== T2: gravação (make flash)
+Info : STLINK V2J37S7 (API v2) VID:PID 0483:3748
+Info : Target voltage: 3.248742
+Info : SWD DPIDR 0x1ba01477
+Info : [stm32f1x.cpu] Cortex-M3 r2p0 processor detected
+Info : device id = 0x20030410
+Info : flash size = 128 KiB
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+** Resetting Target **
+
+== T13: registradores (leitura com o firmware rodando e sensor ok)
+GPIOA CRL   0x40010800 = 0x44442a44   (esperado 0x4444_2A44)
+GPIOB CRL   0x40010C00 = 0xee484444   (PB6/PB7 = 0xE; PB4 = 0x8: pull do pino NJTRST do SWJ)
+RCC CFGR    0x40021004 = 0x001d040a   (esperado 0x001D_040A)
+I2C1 CR2    0x40005404 = 36           (esperado 36)
+I2C1 CCR    0x4000541c = 180          (esperado 180)
+I2C1 TRISE  0x40005420 = 37           (esperado 37)
+TIM2 PSC    0x40000028 = 71           (esperado 71)
+TIM2 ARR    0x4000002c = 999          (esperado 999)
+TIM2 CCR3   0x4000003c = 1000         (brilho_atual = 100 %, sensor coberto)
+TIM3 PSC    0x40000428 = 7199         (esperado 7199)
+TIM3 ARR    0x4000042c = 1999         (esperado 1999)
+SysTick LOAD 0xE000E014 = 71999       (esperado 71999)
+falha_hse = 0
+
+== T4: botões (placa reiniciada às 10:13:48, 26 apertos do botão +, 0 do botão -)
+contagem_mais  = 26
+contagem_menos = 0
+limite_lux     = 1000 (saturou no máximo)
+GPIOA IDR em repouso = 0x0000d007 (PA0 = 1, PA1 = 1: pull-up externo)
+
+== T9/T12: controle e PWM (limite = 100 lx; sensor coberto e descoberto)
+sensor coberto:    lux_atual = 0    brilho_atual = 100  TIM2 CCR3 = 1000
+sensor descoberto: lux_atual = 214  brilho_atual = 0    TIM2 CCR3 = 0
+
+== T10: limite
+limite_lux observado em 50 (mínimo), 100, 300 (inicial), 700, 1000 (máximo); sempre múltiplo de 50.
+Verificação: (134 - 126) x 50 lx = +400 lx -> 300 + 400 = 700 lx (contagens 134/126 lidas com limite 700).
+
+== T11: falha e retomada do sensor
+Com o sensor sem responder: estado_app = APP_ERRO_SENSOR, brilho_atual = 100, NACKs subindo ~5/s.
+Ao reconectar: estado_app = APP_OK sem reiniciar a placa (várias vezes; i2c_estat.reinicios chegou a 7152).
+Após o reset das 10:13:48 (1658 transações): nacks = 0, timeouts = 0.
+
+== T3: LED verde (D2, PA3)
+Escrita no BSRR (set *(unsigned*)0x40010810 = 0x8): ODR e IDR do PA3 foram a 1 (pino em nível alto) e a 0 com 0x80000.
+Observação visual: o LED verde NÃO acendeu. Defeito na ligação (pino -> R6 -> D2 -> GND), em investigação.

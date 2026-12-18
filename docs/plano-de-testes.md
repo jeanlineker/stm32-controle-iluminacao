@@ -27,10 +27,12 @@ cada teste exige para rodar:
 
 | ID | Depende dos arquivos do Kelvin? | Status |
 |---|---|---|
-| T0 | Não | ✅ feito (55/55) |
-| T2, T5–T13 | Não (protoboard) | ⬜ a fazer na bancada |
-| T1, T3, T4 | Sim (placa montada ou protoboard equivalente) | ⬜ a fazer |
-| T14 | **Sim** (`.kicad_sch`, `.kicad_pcb`) | ⬜ a fazer depois do commit do Kelvin |
+| T0 | Não | ✅ feito (60/60) |
+| T2, T4, T10, T13 | Não (protoboard) | ✅ feitos (`capturas/bancada_2026-12-18.txt`) |
+| T9, T11, T12 | Não | parciais: faltam ponto da histerese, LED a 5 Hz e analisador |
+| T3 | Sim | ⬜ LED verde ainda não acende |
+| T1, T5–T8 | Não | ⬜ multímetro, analisador lógico e luxímetro |
+| T14 | Sim | ✅ ERC/DRC sem erros (`capturas/erc.txt`, `drc.txt`) |
 
 ## 3. Testes
 

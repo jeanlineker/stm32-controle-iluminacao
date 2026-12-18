@@ -37,7 +37,7 @@ Ele também define os comandos `estado`, `regs_gpio`, `regs_i2c` e `regs_tim`.
 | Registrador | Endereço | Valor esperado | Por quê |
 |---|---|---|---|
 | `GPIOA->CRL` | `0x40010800` | `0x4444_2A44` | PA0/PA1 = `0x4` (entrada flutuante), PA2 = `0xA` (AF push-pull, 2 MHz), PA3 = `0x2` (saída push-pull, 2 MHz) |
-| `GPIOB->CRL` | `0x40010C00` | `0xEE44_4444` | PB6/PB7 = `0xE` (AF open-drain, 2 MHz) |
+| `GPIOB->CRL` | `0x40010C00` | `0xEE48_4444` | PB6/PB7 = `0xE` (AF open-drain, 2 MHz); PB4 = `0x8` é o NJTRST do SWJ (valor medido na bancada) |
 | `I2C1->CR2` | `0x40005404` | `36` | FREQ = PCLK1 em MHz |
 | `I2C1->CCR` | `0x4000541C` | `180` | 36 MHz / (2 × 100 kHz) |
 | `I2C1->TRISE` | `0x40005420` | `37` | 1000 ns × 36 MHz + 1 |
