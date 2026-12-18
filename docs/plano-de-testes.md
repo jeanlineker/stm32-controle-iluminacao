@@ -29,8 +29,8 @@ cada teste exige para rodar:
 |---|---|---|
 | T0 | Não | ✅ feito (60/60) |
 | T2, T4, T10, T13 | Não (protoboard) | ✅ feitos (`capturas/bancada_2026-12-18.txt`) |
-| T9, T11, T12 | Não | parciais: faltam ponto da histerese, LED a 5 Hz e analisador |
-| T3 | Sim | ⬜ LED verde ainda não acende |
+| T3, T9 | Não | ✅ feitos (LED verde pisca; histerese provada em 18/12) |
+| T11, T12 | Não | parciais: faltam LED a 5 Hz e analisador lógico |
 | T1, T5–T8 | Não | ⬜ multímetro, analisador lógico e luxímetro |
 | T14 | Sim | ✅ ERC/DRC sem erros (`capturas/erc.txt`, `drc.txt`) |
 

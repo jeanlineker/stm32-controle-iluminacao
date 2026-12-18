@@ -62,3 +62,15 @@ LED verde (PA3): ODR e IDR do PA3 alternam; LED pisca (T3 ok).
 == T4 oficial (placa zerada às 11:01:55; 20 apertos do botão +, nenhum do -)
 Leitura às 11:03:21 e 11:03:25: contagem_mais = 20, contagem_menos = 0, limite_lux = 1000 (saturou: 300 + 14 x 50).
 lux_atual = 214, brilho_atual = 82 (20 + 80 x (1000 - 214) / 1000 = 82,9 -> 82). I2C: nacks = 0, timeouts = 0.
+
+== T9: histerese (limite 200 lx, luz da sala = 214 lx), amostras a cada ~2 s (11:11 a 11:13)
+11:11:27 lux 214 brilho 20 (acesa)      | lux na faixa 200-220: mantém o estado anterior (acesa)
+11:11:29 lux 214 brilho  0 (apagada)    | passou de 220 com a lanterna (entre as amostras) e apagou
+11:11:32 a 11:11:44 lux 214 brilho 0    | voltou à faixa 200-220: PERMANECE APAGADA
+11:11:47 lux   0 brilho 100             | sensor coberto (lux < 200): acende
+11:11:49 lux 214 brilho 20              | descobriu: permanece acesa, brilho mínimo
+11:12:34 lux 428 brilho  0              | lanterna (> 220): apaga
+11:12:36 a 11:12:53 lux 214 brilho 0    | 17 s na faixa 200-220: PERMANECE APAGADA (histerese)
+11:12:56 lux   0 brilho 100             | coberto: acende
+11:13:02 lux 214 brilho 20              | descoberto: permanece acesa
+Conclusão: o mesmo lux (214) deu luz apagada ou acesa conforme o estado anterior.

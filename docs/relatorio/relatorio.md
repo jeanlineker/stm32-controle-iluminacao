@@ -95,7 +95,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 | T6 | 0x23 + ACK, 2 bytes, NACK final | ⬜ | ⬜ |
 | T7 | 200 ms ± 1 % | ⬜ ___ ms | ⬜ |
 | T8 | erro < 20 % | ⬜ ver tabela 5.1 | ⬜ |
-| T9 | liga < limite, desliga > limite + 20 | liga com lux 0 e desliga com lux 214 (limite 100); ⬜ ponto exato da histerese | ⬜ |
+| T9 | liga < limite, desliga > limite + 20 | limite 200: liga com lux 0; desliga com lux 428 (lanterna); com lux 214 (faixa 200–220) **permanece apagada por 17 s** e, se já estava acesa, permanece acesa (20 %) | ✅ |
 | T10 | passo 50; 50 ≤ limite ≤ 1000 | passo de 50 lx; satura em 50 e em 1000 | ✅ |
 | T11 | 5 Hz + modo seguro, retoma sozinho | modo seguro (luz 100 %) e retomada automática confirmados várias vezes; ⬜ LED de status a 5 Hz e tempo de retomada | ⬜ |
 | T12 | 1 kHz; duty = brilho | `CCR3` = 0, 420 e 1000 (0 %, 42 % e 100 %); 42 % confere com a fórmula (lux 214, limite 300); ⬜ frequência e duty no analisador | ⬜ |
