@@ -58,3 +58,7 @@ estado_app = APP_OK; transacoes 160 -> 243 em 17 s (~5/s); nacks = 0; timeouts =
 sensor coberto:   lux_atual = 0    brilho_atual = 100  TIM2 CCR3 = 1000
 sala (limite 300): lux_atual = 214  brilho_atual = 42   TIM2 CCR3 = 420   (20 + 80*(300-214)/300 = 42,7 -> 42)
 LED verde (PA3): ODR e IDR do PA3 alternam; LED pisca (T3 ok).
+
+== T4 oficial (placa zerada às 11:01:55; 20 apertos do botão +, nenhum do -)
+Leitura às 11:03:21 e 11:03:25: contagem_mais = 20, contagem_menos = 0, limite_lux = 1000 (saturou: 300 + 14 x 50).
+lux_atual = 214, brilho_atual = 82 (20 + 80 x (1000 - 214) / 1000 = 82,9 -> 82). I2C: nacks = 0, timeouts = 0.

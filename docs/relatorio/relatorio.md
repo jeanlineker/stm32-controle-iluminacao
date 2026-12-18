@@ -90,7 +90,7 @@ polling no laço principal, com timeout de 5 ms em cada espera de flag.
 | T1 | 3,3 V ± 5 % | ST-Link mediu 3,25 V (referência); ⬜ medir com multímetro | ⬜ |
 | T2 | `Verified OK` | `Verified OK` (`capturas/bancada_2026-12-18.txt`) | ✅ |
 | T3 | LEDs respondem ao BSRR | PA3 responde ao BSRR e o LED verde pisca (1 Hz com sensor ok, 5 Hz com falha) depois de refeita a solda do pino A3; D1 (branco) acende com o PWM | ✅ |
-| T4 | eventos = apertos; trepidação < 20 ms | 26/26 eventos (botão +), 0 no botão −; ⬜ trepidação no analisador | ✅ |
+| T4 | eventos = apertos; trepidação < 20 ms | **20/20** eventos (botão +, com a placa zerada às 11:01:55), 0 no botão −; antes, 26/26 numa rodada extra; ⬜ trepidação no analisador | ✅ |
 | T5 | 100 kHz ± 10 % | ⬜ ___ kHz | ⬜ |
 | T6 | 0x23 + ACK, 2 bytes, NACK final | ⬜ | ⬜ |
 | T7 | 200 ms ± 1 % | ⬜ ___ ms | ⬜ |
